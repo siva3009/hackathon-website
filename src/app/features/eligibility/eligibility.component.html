@@ -1,0 +1,95 @@
+<section
+  id="eligibility"
+  class="eligibility-section"
+  aria-labelledby="eligibility-heading"
+>
+  <div class="eligibility-container">
+    <div class="eligibility-header">
+      <span class="section-eyebrow">PARTICIPATION GUIDELINES</span>
+      <h2 id="eligibility-heading" class="section-heading eligibility-title">
+        Eligibility & Official Rules
+      </h2>
+      <p class="section-lead">
+        Open nationally to eligible undergraduate and postgraduate teams. Teams from different
+        colleges participate independently—mixed-college teams are not permitted.
+      </p>
+    </div>
+
+    <div class="eligibility-grid">
+      <!-- Eligibility Criteria -->
+      <article class="guideline-panel titanium-panel doomsday-clip-lg">
+        <div class="panel-header">
+          <span class="panel-icon doomsday-clip-sm" aria-hidden="true">
+            <lucide-icon [img]="shieldIcon" [size]="18" />
+          </span>
+          <div>
+            <span class="panel-kicker font-mono-tech">WHO CAN PARTICIPATE</span>
+            <h3 class="panel-title font-heading">Eligibility Criteria</h3>
+          </div>
+        </div>
+
+        <ul class="guideline-list">
+          @for (item of config.eligibility; track item) {
+            <li>
+              <lucide-icon [img]="checkIcon" [size]="17" aria-hidden="true" />
+              <span>{{ item }}</span>
+            </li>
+          }
+        </ul>
+
+        <div class="panel-footer-strip font-mono-tech">
+          <lucide-icon [img]="usersIcon" [size]="15" aria-hidden="true" />
+          <span>TEAM SIZE: {{ config.registration.teamSizeMin }}–{{ config.registration.teamSizeMax }} PARTICIPANTS · SAME COLLEGE PER TEAM</span>
+        </div>
+      </article>
+
+      <!-- Official Rules & Regulations -->
+      <article class="guideline-panel navy-monolith doomsday-clip-lg guideline-panel--rules">
+        <div class="panel-header">
+          <span class="panel-icon panel-icon--light doomsday-clip-sm" aria-hidden="true">
+            <lucide-icon [img]="rulesIcon" [size]="18" />
+          </span>
+          <div>
+            <span class="panel-kicker font-mono-tech">MANDATORY GUIDELINES</span>
+            <h3 class="panel-title font-heading">Official Rules & Regulations</h3>
+          </div>
+        </div>
+
+        <ul class="guideline-list">
+          @for (rule of config.rules; track rule) {
+            <li>
+              <lucide-icon [img]="checkIcon" [size]="17" aria-hidden="true" />
+              <span>{{ rule }}</span>
+            </li>
+          }
+        </ul>
+
+        <div class="panel-footer-strip font-mono-tech">
+          <lucide-icon [img]="infoIcon" [size]="15" aria-hidden="true" />
+          <span>DIRECT REGISTRATION · NO SHORTLISTING ROUND</span>
+        </div>
+      </article>
+    </div>
+
+    <!-- Prescribed PPT Template & Direct Registration Clarification -->
+    <div class="ppt-note-bar titanium-panel doomsday-clip-md">
+      <div class="ppt-note-copy">
+        <span class="ppt-kicker font-mono-tech">PRESCRIBED PPT TEMPLATE</span>
+        <p>{{ config.pptTemplateNote }}</p>
+      </div>
+
+      @if (config.pptTemplateUrl; as templateUrl) {
+        <a
+          class="royal-gold-btn ppt-download-btn"
+          [href]="templateUrl"
+          download
+        >
+          <lucide-icon [img]="downloadIcon" [size]="16" aria-hidden="true" />
+          <span>DOWNLOAD OFFICIAL PPT TEMPLATE</span>
+        </a>
+      } @else {
+        <span class="ppt-pending font-mono-tech">TEMPLATE LINK PENDING PUBLICATION</span>
+      }
+    </div>
+  </div>
+</section>

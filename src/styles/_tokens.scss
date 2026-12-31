@@ -1,0 +1,155 @@
+:root,
+[data-theme='light'] {
+  /* Invariant Royal Doomsday Brand Palette */
+  --brand-navy: #0B1326;
+  --brand-royal: #152A49;
+  --brand-gold: #D4AF37;
+  --brand-gold-light: #F4D67B;
+  --brand-gold-dark: #A67C20;
+  --brand-blue: #168BFF;
+  --brand-cyan: #48C9E8;
+  --brand-titanium: #B8C7D9;
+  --surface-platinum: #F1F4F8;
+  --surface-white: #FFFFFF;
+  --carbon: #171717;
+  --graphite: #343A40;
+
+  /* Royal Light Theme Tokens */
+  --page-bg: #F1F4F8;
+  --page-bg-alt: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-secondary: #E8EDF3;
+  --surface-elevated: rgba(255, 255, 255, 0.94);
+  --text-primary: #0B1326;
+  --text-body: #343A40;
+  --text-secondary: #52647B;
+  --heading: #152A49;
+  --gold-text: #8E6914;
+  --blue-text: #0E5EB8;
+  --border: rgba(11, 19, 38, 0.12);
+  --divider: rgba(11, 19, 38, 0.08);
+  --shadow: rgba(0, 0, 0, 0.08);
+
+  --card-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(241, 244, 248, 0.92));
+  --card-inset: rgba(255, 255, 255, 0.95);
+  --monolith-bg: linear-gradient(135deg, #0B1326 0%, #152A49 100%);
+  --footer-bg: linear-gradient(135deg, #0B1326 0%, #152A49 100%);
+  --nav-bg: rgba(255, 255, 255, 0.94);
+  --outline-btn-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(241, 244, 248, 0.92));
+  --hero-feather: linear-gradient(180deg, rgba(241, 244, 248, 0.62), rgba(241, 244, 248, 0.9) 62%, rgba(241, 244, 248, 0.98));
+  --hero-feather-desktop: linear-gradient(92deg, rgba(241, 244, 248, 0.94), rgba(241, 244, 248, 0.72) 52%, rgba(241, 244, 248, 0.34) 85%, rgba(241, 244, 248, 0.16));
+
+  /* Legacy Alias Mapping */
+  --gold-ink: var(--gold-text);
+  --blue-ink: var(--blue-text);
+  --graphite-text: var(--text-body);
+  --charcoal-muted: var(--text-secondary);
+  --carbon-border: var(--border);
+  --carbon-divider: var(--divider);
+  --border-subtle: var(--border);
+  --shadow-soft: var(--shadow);
+  --border-carbon-subtle: var(--divider);
+  --border-carbon-seam: var(--border);
+  --border-titanium: rgba(184, 199, 217, 0.88);
+  --border-gold: rgba(212, 175, 55, 0.5);
+  --border-blue: rgba(22, 139, 255, 0.34);
+
+  /* Named Semantic Palette */
+  --color-midnight-navy: #0B1326;
+  --color-royal-navy: #152A49;
+  --color-metallic-gold: #D4AF37;
+  --color-champagne-gold: #F4D67B;
+  --color-deep-gold: #A67C20;
+  --color-electric-blue: #168BFF;
+  --color-cyber-cyan: #48C9E8;
+  --color-titanium-silver: #B8C7D9;
+  --color-titanium-bright: #E2E8F0;
+  --color-platinum-white: #F1F4F8;
+  --color-pure-white: #FFFFFF;
+  --color-muted-slate: var(--text-secondary);
+  --color-carbon-black: #171717;
+  --color-graphite: #343A40;
+
+  /* Selective Metallic & Navy Gradients */
+  --gradient-royal-gold: linear-gradient(135deg, #F4D67B 0%, #D4AF37 40%, #A67C20 70%, #F4D67B 100%);
+  --gradient-offer-gold: linear-gradient(110deg, #A67C20 0%, #D4AF37 25%, #FFF1B3 50%, #F4D67B 75%, #A67C20 100%);
+  --gradient-royal-navy: var(--monolith-bg);
+
+  /* Surface & Elevation Tokens */
+  --bg-canvas: var(--page-bg);
+  --bg-surface: var(--surface);
+  --bg-surface-elevated: var(--surface-elevated);
+  --bg-navy-panel: var(--brand-navy);
+
+  --shadow-sm: 0 4px 16px -4px var(--shadow), 0 4px 12px var(--shadow);
+  --shadow-md: 0 12px 28px -12px var(--shadow), 0 8px 24px var(--shadow);
+  --shadow-lg: 0 20px 44px -16px rgba(0, 0, 0, 0.24), 0 12px 32px var(--shadow);
+  --shadow-gold: 0 10px 26px -8px rgba(212, 175, 55, 0.38);
+  --shadow-blue: 0 0 24px -6px rgba(22, 139, 255, 0.34);
+
+  /* Unified 3-Family Typography System */
+  --font-display: 'Space Grotesk', 'Manrope', system-ui, sans-serif;
+  --font-heading: 'Space Grotesk', 'Manrope', system-ui, sans-serif;
+  --font-body: 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-numeric: 'Rajdhani', 'Manrope', system-ui, sans-serif;
+  --font-mono: 'Manrope', system-ui, sans-serif;
+  --text-section: clamp(1.75rem, 3vw, 2.75rem);
+  --body-font-size: clamp(0.95rem, 1.05vw, 1.02rem);
+
+  /* Shared Alignment Container & Tightened Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 48px;
+  --space-xs: var(--space-1);
+  --space-sm: var(--space-2);
+  --space-md: var(--space-4);
+  --space-lg: var(--space-5);
+  --space-xl: var(--space-6);
+  --space-2xl: var(--space-8);
+  --space-3xl: 64px;
+
+  --nav-height: 74px;
+  --container-max: 1320px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+
+  /* Motion */
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 180ms var(--ease-cinematic);
+  --transition-base: 320ms var(--ease-cinematic);
+}
+
+[data-theme='dark'] {
+  --page-bg: #080F1C;
+  --page-bg-alt: #0D1728;
+  --surface: #121E30;
+  --surface-secondary: #19283D;
+  --surface-elevated: rgba(18, 30, 48, 0.94);
+  --text-primary: #F1F4F8;
+  --text-body: #D2DCE8;
+  --text-secondary: #A8B8CC;
+  --heading: #FFFFFF;
+  --gold-text: #F4D67B;
+  --blue-text: #48C9E8;
+  --border: rgba(184, 199, 217, 0.16);
+  --divider: rgba(184, 199, 217, 0.10);
+  --shadow: rgba(0, 0, 0, 0.30);
+
+  --card-bg: linear-gradient(145deg, rgba(18, 30, 48, 0.96), rgba(25, 40, 61, 0.92));
+  --card-inset: rgba(244, 214, 123, 0.14);
+  --monolith-bg: linear-gradient(135deg, #101B2E 0%, #19283D 100%);
+  --footer-bg: linear-gradient(135deg, #060C18 0%, #0E1A2E 100%);
+  --nav-bg: rgba(11, 19, 38, 0.92);
+  --outline-btn-bg: linear-gradient(145deg, rgba(25, 40, 61, 0.95), rgba(18, 30, 48, 0.95));
+  --hero-feather: linear-gradient(180deg, rgba(8, 15, 28, 0.45), rgba(8, 15, 28, 0.85) 62%, rgba(8, 15, 28, 0.96));
+  --hero-feather-desktop: linear-gradient(92deg, rgba(8, 15, 28, 0.88), rgba(8, 15, 28, 0.65) 52%, rgba(8, 15, 28, 0.28) 85%, rgba(8, 15, 28, 0.12));
+  --border-gold: rgba(212, 175, 55, 0.45);
+  --border-blue: rgba(72, 201, 232, 0.32);
+}

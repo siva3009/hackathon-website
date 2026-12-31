@@ -1,0 +1,66 @@
+.sponsors-section {
+  padding: 2rem var(--gutter);
+  background-color: var(--page-bg-alt);
+  border-top: 1px solid var(--divider);
+}
+
+.sponsors-container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.sponsors-title {
+  margin: 0.35rem 0 0;
+  font-size: var(--text-section);
+}
+
+.sponsors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.sponsor-card {
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  text-align: center;
+}
+
+.sponsor-category {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--gold-text);
+}
+
+.sponsor-logo {
+  max-width: 170px;
+  max-height: 68px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.sponsor-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sponsor-name {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--heading);
+}
+
+.sponsor-link {
+  color: var(--blue-text);
+  display: inline-flex;
+}

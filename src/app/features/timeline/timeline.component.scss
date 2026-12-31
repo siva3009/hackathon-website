@@ -1,0 +1,40 @@
+.timeline-section {
+  position: relative; padding: 1.75rem var(--gutter);
+  background-color: var(--page-bg-alt); border-top: 1px solid var(--divider);
+}
+
+.timeline-container { max-width: var(--container-max); margin-inline: auto; display: flex; flex-direction: column; gap: 1.25rem; }
+.timeline-header { max-width: 720px; display: flex; flex-direction: column; gap: 0.35rem; }
+.timeline-title { margin: 0; font-size: var(--text-section); }
+.timeline-lead { margin: 0; font-size: var(--text-body); line-height: 1.54; color: var(--text-body); strong { color: var(--heading); } }
+.dates-track-wrap { position: relative; }
+.dates-rail { display: none; }
+.dates-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 0.85rem; }
+
+.date-node {
+  padding: 1.05rem; display: flex; flex-direction: column; gap: 0.4rem; border-color: var(--border);
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+  &:hover { transform: translateY(-3px); border-color: var(--brand-gold); }
+  &--pending { border-style: dashed; border-color: var(--border); }
+}
+
+.node-marker-row { display: flex; align-items: center; gap: 0.5rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--divider); }
+.node-diamond { width: 10px; height: 10px; background: var(--brand-gold); border: 2px solid var(--brand-navy); transform: rotate(45deg); flex-shrink: 0; }
+.node-index { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; color: var(--text-secondary); margin-right: auto; }
+.node-icon { color: var(--blue-text); display: inline-flex; }
+.node-label { margin: 0.16rem 0 0; font-size: 1.1rem; font-weight: 700; color: var(--heading); }
+.node-date { margin: 0; font-size: 0.92rem; font-weight: 700; color: var(--gold-text); }
+.node-detail { margin: 0; font-size: 0.9rem; line-height: 1.5; color: var(--text-body); }
+
+@media (min-width: 768px) { .timeline-section { padding: 2.25rem var(--gutter); } .dates-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+@media (min-width: 1024px) {
+  .timeline-section { padding: 2.85rem var(--gutter); }
+  .dates-rail {
+    display: block; position: relative; height: 3px; margin-bottom: 1rem;
+    background: linear-gradient(90deg, var(--brand-titanium), var(--border), var(--brand-titanium));
+    overflow: hidden;
+  }
+  .dates-rail-fill { width: 100%; height: 100%; transform-origin: left center; background: linear-gradient(90deg, var(--brand-navy), var(--brand-blue), var(--brand-gold)); transition: transform 240ms ease-out; }
+  .dates-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

@@ -1,0 +1,114 @@
+<header
+  class="site-header"
+  [class.site-header--scrolled]="isScrolled()"
+>
+  <div class="nav-shell titanium-panel doomsday-clip-md">
+    <div class="nav-edge-glow" aria-hidden="true"></div>
+
+    <a
+      href="#hero"
+      class="brand-link"
+      aria-label="Prince iSolve Hack'27 Home"
+      (click)="closeMobileMenu()"
+    >
+      @if (config.assets.officialLogoSmallUrl ?? config.assets.officialLogoUrl; as logoUrl) {
+        <img
+          [src]="logoUrl"
+          [alt]="config.assets.officialLogoAlt"
+          class="brand-official-logo"
+          width="52"
+          height="51"
+        />
+      }
+      <span class="brand-text">
+        <span class="brand-title">PRINCE iSOLVE HACK'27</span>
+        <span class="brand-sub">{{ config.institutionShort }} · {{ config.organizerDepartmentsShort }}</span>
+      </span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <ul class="nav-list">
+        @for (item of navItems(); track item.href) {
+          <li>
+            <a
+              class="nav-link"
+              [class.nav-link--active]="activeSectionId() === item.id"
+              [href]="item.href"
+              [attr.aria-current]="activeSectionId() === item.id ? 'location' : null"
+            >
+              {{ item.label }}
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <div class="nav-actions">
+      <button
+        type="button"
+        class="theme-toggle-btn doomsday-clip-sm"
+        [class.theme-toggle-btn--dark]="themeService.isDark()"
+        data-testid="theme-toggle"
+        [attr.aria-label]="themeService.isDark() ? 'Switch to Royal Light theme' : 'Switch to Royal Dark theme'"
+        [attr.aria-pressed]="themeService.isDark()"
+        (click)="themeService.toggleTheme()"
+      >
+        <span class="theme-icon-track" aria-hidden="true">
+          <lucide-icon [img]="sunIcon" [size]="15" class="theme-ico theme-ico--sun" />
+          <lucide-icon [img]="moonIcon" [size]="15" class="theme-ico theme-ico--moon" />
+        </span>
+        <span class="theme-mode-label">{{ themeService.isDark() ? 'Dark' : 'Light' }}</span>
+      </button>
+
+      <a class="nav-cta royal-gold-btn" [href]="ctaHref()">
+        <span>{{ ctaLabel() }}</span>
+        <lucide-icon [img]="arrowIcon" [size]="15" aria-hidden="true" />
+      </a>
+
+      <button
+        type="button"
+        class="mobile-toggle doomsday-clip-sm"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Toggle navigation menu"
+        (click)="toggleMobileMenu()"
+      >
+        @if (mobileMenuOpen()) {
+          <lucide-icon [img]="closeIcon" [size]="20" aria-hidden="true" />
+        } @else {
+          <lucide-icon [img]="menuIcon" [size]="20" aria-hidden="true" />
+        }
+      </button>
+    </div>
+  </div>
+
+  @if (mobileMenuOpen()) {
+    <nav
+      id="mobile-nav-drawer"
+      class="mobile-drawer titanium-panel doomsday-clip-md"
+      aria-label="Mobile navigation"
+    >
+      <ul class="mobile-nav-list">
+        @for (item of navItems(); track item.href) {
+          <li>
+            <a
+              class="mobile-nav-link"
+              [href]="item.href"
+              (click)="closeMobileMenu()"
+            >
+              {{ item.label }}
+            </a>
+          </li>
+        }
+      </ul>
+      <a
+        class="mobile-cta royal-gold-btn"
+        [href]="ctaHref()"
+        (click)="closeMobileMenu()"
+      >
+        <span>{{ ctaLabel() }}</span>
+        <lucide-icon [img]="arrowIcon" [size]="16" aria-hidden="true" />
+      </a>
+    </nav>
+  }
+</header>

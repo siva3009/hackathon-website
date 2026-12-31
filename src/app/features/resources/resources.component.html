@@ -1,0 +1,50 @@
+@if (isVisible()) {
+  <section
+    id="resources"
+    class="resources-section circuit-grid-bg"
+    aria-labelledby="resources-heading"
+  >
+    <div class="resources-container">
+      <div class="resources-header">
+        <span class="section-eyebrow">DOCUMENTS & GUIDELINES</span>
+        <h2 id="resources-heading" class="section-heading resources-title">
+          Brochure & Event Resources
+        </h2>
+      </div>
+
+      <div class="resources-grid">
+        @for (doc of documents(); track doc.id) {
+          <article class="resource-card titanium-panel doomsday-clip-md">
+            <div class="resource-top">
+              <span class="resource-cat font-mono-tech">{{ doc.category }}</span>
+              <lucide-icon [img]="fileIcon" [size]="18" aria-hidden="true" />
+            </div>
+            <h3 class="resource-title font-heading">{{ doc.title }}</h3>
+            <p class="resource-desc">{{ doc.description }}</p>
+            <div class="resource-actions">
+              <a
+                class="royal-gold-btn resource-btn"
+                [href]="doc.url"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>VIEW DOCUMENT</span>
+                <lucide-icon [img]="externalIcon" [size]="15" aria-hidden="true" />
+              </a>
+              @if (doc.downloadable) {
+                <a
+                  class="titanium-outline-btn resource-btn"
+                  [href]="doc.url"
+                  download
+                >
+                  <span>DOWNLOAD</span>
+                  <lucide-icon [img]="downloadIcon" [size]="15" aria-hidden="true" />
+                </a>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+}

@@ -1,0 +1,85 @@
+@if (isVisible()) {
+  <section
+    id="gallery"
+    class="gallery-section"
+    aria-labelledby="gallery-heading"
+  >
+    <div class="gallery-container">
+      <div class="gallery-header">
+        <span class="section-eyebrow">PREVIOUS EDITION</span>
+        <h2 id="gallery-heading" class="section-heading gallery-title">
+          INNOVATION IN ACTION
+        </h2>
+      </div>
+
+      <div class="gallery-grid">
+        @for (photo of photos(); track photo.src; let idx = $index) {
+          <button
+            type="button"
+            class="gallery-card titanium-panel doomsday-clip-md"
+            [attr.aria-label]="'Open photo: ' + photo.alt"
+            (click)="openLightbox(idx)"
+          >
+            <img
+              [src]="photo.src"
+              [alt]="photo.alt"
+              loading="lazy"
+              class="gallery-img"
+            />
+            <span class="gallery-zoom" aria-hidden="true">
+              <lucide-icon [img]="expandIcon" [size]="16" />
+            </span>
+            @if (photo.caption) {
+              <span class="gallery-caption">{{ photo.caption }}</span>
+            }
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (activePhoto(); as current) {
+      <div
+        class="lightbox-backdrop"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="current.alt"
+        (click)="closeLightbox()"
+      >
+        <div class="lightbox-frame titanium-panel doomsday-clip-lg" (click)="$event.stopPropagation()">
+          <button
+            type="button"
+            class="lightbox-close doomsday-clip-sm"
+            aria-label="Close lightbox"
+            (click)="closeLightbox()"
+          >
+            <lucide-icon [img]="closeIcon" [size]="18" aria-hidden="true" />
+          </button>
+
+          <img [src]="current.src" [alt]="current.alt" class="lightbox-img" />
+
+          <div class="lightbox-bar">
+            <p class="lightbox-caption">{{ current.caption || current.alt }}</p>
+            <div class="lightbox-nav">
+              <button
+                type="button"
+                class="lightbox-nav-btn doomsday-clip-sm"
+                aria-label="Previous photo"
+                (click)="prevPhoto()"
+              >
+                <lucide-icon [img]="prevIcon" [size]="18" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                class="lightbox-nav-btn doomsday-clip-sm"
+                aria-label="Next photo"
+                (click)="nextPhoto()"
+              >
+                <lucide-icon [img]="nextIcon" [size]="18" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </section>
+}

@@ -1,0 +1,16 @@
+<div #journeyBand class="logo-journey-band">
+  <!-- Single Bounded Sticky Canvas covering Hero -> About -> Domains Start ONLY -->
+  <div
+    class="logo-journey-sticky"
+    [class.logo-journey-sticky--active]="journeyService.emblem3dActive()"
+    aria-hidden="true"
+  >
+    <div
+      #webglHost
+      class="logo-journey-canvas-host"
+      data-testid="logo-journey-canvas-host"
+    ></div>
+  </div>
+
+  <ng-content />
+</div>

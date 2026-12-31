@@ -1,0 +1,59 @@
+.contact-section { position: relative; padding: 1.75rem var(--gutter); background-color: var(--page-bg); border-top: 1px solid var(--divider); }
+.contact-container { max-width: var(--container-max); margin-inline: auto; display: flex; flex-direction: column; gap: 1.2rem; }
+.contact-title { margin: 0.25rem 0 0; font-size: var(--text-section); }
+.contact-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; align-items: stretch; }
+.venue-panel { padding: 1.2rem; display: flex; flex-direction: column; gap: 0.8rem; border-color: var(--border); }
+
+.venue-kicker { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; color: var(--gold-text); }
+.venue-name { margin: 0.3rem 0 0; font-size: 1.22rem; line-height: 1.3; color: var(--heading); }
+.venue-address { margin: 0.35rem 0 0; font-size: 0.94rem; line-height: 1.54; color: var(--text-body); }
+
+.venue-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.75rem; }
+.venue-meta-item {
+  display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.7rem 0.85rem;
+  background: var(--surface); border: 1px solid var(--border);
+  lucide-icon { color: var(--blue-text); flex-shrink: 0; margin-top: 2px; }
+  > div { display: flex; flex-direction: column; gap: 0.1rem; }
+  span { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.09em; color: var(--text-secondary); }
+  strong { font-family: var(--font-heading); font-size: 0.92rem; color: var(--heading); }
+}
+
+.contact-channels { display: flex; flex-direction: column; gap: 0.55rem; margin-top: auto; }
+.channel-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.55rem 0.75rem;
+  background: var(--surface); border: 1px solid var(--border);
+  font-size: 0.88rem; font-weight: 600; color: var(--heading); text-decoration: none;
+  transition: border-color var(--transition-fast);
+  lucide-icon { color: var(--blue-text); flex-shrink: 0; }
+  &:hover { border-color: var(--brand-blue); color: var(--blue-text); }
+}
+.channel-label { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.08em; color: var(--text-secondary); }
+
+.platform-listings { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.platform-pill {
+  display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.42rem 0.7rem;
+  border: 1px solid var(--border); background: var(--surface);
+  font-size: 0.72rem; font-weight: 700; color: var(--heading); text-decoration: none;
+  &:hover { border-color: var(--brand-gold); }
+}
+
+.venue-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 0.25rem; }
+.venue-btn { text-decoration: none; }
+
+.map-panel { min-height: 290px; overflow: hidden; display: flex; align-items: stretch; border-color: var(--border); }
+.map-placeholder {
+  width: 100%; padding: 1.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 0.75rem;
+  background: radial-gradient(circle at 50% 45%, rgba(22, 139, 255, 0.1), transparent 60%), var(--surface);
+  h3 { margin: 0; font-size: 1.18rem; color: var(--heading); }
+  p { margin: 0; max-width: 40ch; font-size: 0.92rem; line-height: 1.52; color: var(--text-body); }
+}
+.map-badge { width: 52px; height: 52px; display: inline-flex; align-items: center; justify-content: center; background: var(--brand-navy); color: var(--brand-gold-light); border: 1px solid var(--border-gold); }
+.campus-map-iframe { width: 100%; min-height: 320px; border: 0; }
+
+@media (min-width: 768px) { .contact-section { padding: 2.25rem var(--gutter); } }
+
+@media (min-width: 1024px) {
+  .contact-section { padding: 2.85rem var(--gutter); }
+  .contact-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); }
+}

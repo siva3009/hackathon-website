@@ -1,0 +1,64 @@
+<section
+  #timelineSection
+  id="timeline"
+  class="timeline-section"
+  aria-labelledby="timeline-heading"
+>
+  <div class="timeline-container">
+    <div class="timeline-header">
+      <span class="section-eyebrow">EVENT TIMELINE</span>
+      <h2 id="timeline-heading" class="section-heading timeline-title">
+        Important Dates
+      </h2>
+      <p class="timeline-lead">
+        Direct registration leads straight to the {{ config.eventCategory }} at
+        {{ config.venue.shortName }} on <strong>{{ config.eventDateDisplay }}</strong>.
+      </p>
+    </div>
+
+    <div class="dates-track-wrap">
+      <!-- Thin metallic track + progressive emerald illumination -->
+      <div class="dates-rail" aria-hidden="true">
+        <div
+          class="dates-rail-fill"
+          [style.transform]="'scaleX(' + lineProgress() + ')'"
+        ></div>
+      </div>
+
+      <ol class="dates-grid">
+        @for (item of milestones; track item.index) {
+          <li
+            data-date-node
+            class="date-node titanium-panel doomsday-clip-md"
+            [class.date-node--pending]="!item.active"
+          >
+            <div class="node-marker-row">
+              <span class="node-diamond" aria-hidden="true"></span>
+              <span class="node-index font-numeric">KEY DATE {{ item.index }}</span>
+              <span class="node-icon" aria-hidden="true">
+                @switch (item.icon) {
+                  @case ('open') {
+                    <lucide-icon [img]="openIcon" [size]="16" />
+                  }
+                  @case ('close') {
+                    <lucide-icon [img]="closeIcon" [size]="16" />
+                  }
+                  @case ('flag') {
+                    <lucide-icon [img]="flagIcon" [size]="16" />
+                  }
+                  @case ('clock') {
+                    <lucide-icon [img]="clockIcon" [size]="16" />
+                  }
+                }
+              </span>
+            </div>
+
+            <h3 class="node-label font-heading">{{ item.label }}</h3>
+            <p class="node-date font-numeric">{{ item.date }}</p>
+            <p class="node-detail">{{ item.detail }}</p>
+          </li>
+        }
+      </ol>
+    </div>
+  </div>
+</section>

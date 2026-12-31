@@ -1,0 +1,38 @@
+<section
+  class="countdown-band navy-monolith doomsday-clip-lg"
+  data-testid="doomsday-countdown"
+  aria-labelledby="countdown-superheading"
+>
+  <div class="countdown-accent-bar" aria-hidden="true"></div>
+
+  <div class="countdown-header-col">
+    <div class="countdown-brand-row">
+      <span class="countdown-beacon" aria-hidden="true"></span>
+      <span id="countdown-superheading" class="countdown-super">THE DOOMSDAY COUNTDOWN</span>
+    </div>
+    <h2 id="countdown-heading" class="countdown-eyebrow">
+      {{ headingLabel() }}
+    </h2>
+    <p class="countdown-date font-numeric">{{ targetDateLabel() }}</p>
+  </div>
+
+  @if (eventState.lifecycleState() !== 'EVENT_COMPLETED') {
+    <div
+      class="countdown-cells"
+      role="timer"
+      aria-live="off"
+      [attr.aria-label]="headingLabel()"
+    >
+      @for (seg of segments(); track seg.label) {
+        <div class="cd-cell doomsday-clip-sm">
+          <span class="cd-value font-numeric">{{ seg.value }}</span>
+          <span class="cd-unit">{{ seg.label }}</span>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="cd-completed doomsday-clip-sm">
+      <strong class="font-display">PRINCE iSOLVE HACK'27 CONCLUDED</strong>
+    </div>
+  }
+</section>

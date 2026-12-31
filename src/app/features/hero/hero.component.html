@@ -1,0 +1,191 @@
+<section
+  id="hero"
+  class="hero-section"
+  aria-labelledby="hero-title"
+>
+  <div class="hero-visual-layer" aria-hidden="true">
+    <div class="hero-ambient-glow"></div>
+    <div class="hero-backdrop-feather"></div>
+  </div>
+
+  <!-- Asymmetric Dual-Column Command Deck + Right Golden Promotional Showcase + Bottom Doomsday Countdown -->
+  <div class="hero-container">
+    <!-- Right Column Showcase: Golden Early Bird Offer ABOVE Travelling 3D Emblem -->
+    <div class="hero-logo-stage royal-logo-stage">
+      <!-- Prominent Golden Early Bird Tag Positioned Directly Above 3D Emblem -->
+      <div
+        class="golden-offer-tag doomsday-clip-md"
+        [class.golden-offer-tag--regular]="!heroPricing().showEarlyBird"
+        data-testid="hero-early-bird-offer"
+        [attr.data-offer-mode]="heroPricing().isUnavailable ? 'closed' : heroPricing().showEarlyBird ? 'early-bird' : 'regular'"
+      >
+        <div class="golden-top">
+          <span class="golden-kicker">
+            {{ heroPricing().isUnavailable ? 'REGISTRATION CLOSED' : heroPricing().showEarlyBird ? 'EARLY BIRD OFFER' : 'NORMAL REGISTRATION' }}
+          </span>
+          <span class="golden-pill">
+            {{ heroPricing().isUnavailable ? 'SUBMISSIONS CLOSED' : heroPricing().showEarlyBird ? 'FIRST ' + heroPricing().earlyBirdLimitTeams + ' TEAMS ONLY' : '26TH TEAM ONWARDS' }}
+          </span>
+        </div>
+
+        <div class="golden-main">
+          @if (heroPricing().showEarlyBird) {
+            <div class="golden-price-group">
+              <strong class="golden-amount font-numeric">₹{{ heroPricing().earlyBirdFeeInr }}</strong>
+              <span class="golden-per">/ TEAM</span>
+            </div>
+            <span class="golden-save font-numeric">SAVE ₹{{ heroPricing().savingsInr }} PER TEAM</span>
+          } @else {
+            <div class="golden-price-group">
+              <strong class="golden-amount font-numeric">₹{{ heroPricing().regularFeeInr }}</strong>
+              <span class="golden-per">/ TEAM</span>
+            </div>
+            <span class="golden-save font-numeric">
+              {{ heroPricing().isUnavailable ? 'CLOSED' : 'STANDARD FEE' }}
+            </span>
+          }
+        </div>
+
+        <div class="golden-sub">
+          @if (heroPricing().showEarlyBird) {
+            <span>
+              Normal Registration:
+              <s class="golden-strike font-numeric">₹{{ heroPricing().regularFeeInr }}</s>
+            </span>
+          } @else {
+            <span>
+              {{ heroPricing().isUnavailable ? 'Registrations closed by organizing committee' : 'Early bird offer concluded · standard rate active' }}
+            </span>
+          }
+          <span>{{ config.registration.teamSizeMin }}–{{ config.registration.teamSizeMax }} per team</span>
+        </div>
+      </div>
+
+      <!-- Persistent 3D Emblem Stage Anchor -->
+      <div
+        class="hero-logo-frame royal-logo-frame"
+        data-logo-anchor="hero"
+        [attr.data-testid]="!journeyService.emblem3dActive() ? 'hero-fallback-core' : 'hero-logo-anchor'"
+      >
+        <span class="royal-logo-ring royal-logo-ring--backlight" aria-hidden="true"></span>
+        @if (showFallbackLogo()) {
+          <span class="royal-logo-ring royal-logo-ring--gold" aria-hidden="true"></span>
+          <span class="royal-logo-ring royal-logo-ring--blue" aria-hidden="true"></span>
+        }
+
+        @if (showFallbackLogo() && config.assets.officialLogoUrl; as logoUrl) {
+          <img
+            [src]="logoUrl"
+            [attr.srcset]="config.assets.officialLogoHeroSrcset"
+            sizes="(max-width: 1023px) 210px, 310px"
+            [alt]="config.assets.officialLogoAlt"
+            class="hero-official-logo royal-logo-img"
+            width="677"
+            height="661"
+            fetchpriority="high"
+            decoding="sync"
+          />
+        }
+      </div>
+
+      <span class="hero-motto-pill titanium-panel doomsday-clip-sm">
+        PROCESS · INNOVATE · SUCCEED.
+      </span>
+    </div>
+
+    <!-- Left Column: Consistent Left-Aligned Event Identity -->
+    <div class="hero-command-stack">
+      <div #eyebrowEl class="hero-eyebrow-wrap">
+        <span class="organizer-frame titanium-panel doomsday-clip-sm">
+          <lucide-icon [img]="shieldIcon" [size]="14" aria-hidden="true" />
+          <span>{{ config.institutionShort }} · {{ config.organizerDepartmentsShort }}</span>
+        </span>
+      </div>
+
+      <h1 #titleEl id="hero-title" class="hero-display-title hero-main-title">
+        <span class="title-line">PRINCE <span class="title-accent">iSOLVE</span></span>
+        <span class="title-break">HACK'27</span>
+      </h1>
+
+      <div #taglineEl class="hero-tagline-row">
+        <span class="tagline-bar" aria-hidden="true"></span>
+        <p class="hero-category-subtitle font-heading">
+          {{ config.eventCategory.toUpperCase() }}
+        </p>
+      </div>
+
+      <p class="hero-lead">
+        <strong class="hero-motto-inline">Process. Innovate. Succeed.</strong> ·
+        <span class="hero-tagline">{{ config.tagline }}</span> —
+        Hosted at <strong>{{ config.institution }}</strong>, Ponmar, Chennai for student engineering teams.
+      </p>
+
+      <!-- Left-Aligned Official Event Highlights -->
+      <ul #metricsEl class="hero-specs" aria-label="Official event highlights">
+        <li class="spec-block titanium-panel doomsday-clip-sm">
+          <lucide-icon [img]="calendarIcon" [size]="15" aria-hidden="true" />
+          <div>
+            <span class="spec-label">EVENT DATE</span>
+            <strong class="spec-val font-numeric">06 FEBRUARY 2027</strong>
+          </div>
+        </li>
+
+        <li class="spec-block titanium-panel doomsday-clip-sm">
+          <lucide-icon [img]="usersIcon" [size]="15" aria-hidden="true" />
+          <div>
+            <span class="spec-label">TEAM SIZE</span>
+            <strong class="spec-val font-numeric">{{ config.registration.teamSizeMin }}–{{ config.registration.teamSizeMax }} PARTICIPANTS PER TEAM</strong>
+          </div>
+        </li>
+
+        <li class="spec-block titanium-panel doomsday-clip-sm">
+          <lucide-icon [img]="mapPinIcon" [size]="15" aria-hidden="true" />
+          <div>
+            <span class="spec-label">VENUE</span>
+            <strong class="spec-val">Venue: {{ config.venue.shortName }}</strong>
+          </div>
+        </li>
+
+        <li class="spec-block navy-monolith doomsday-clip-sm spec-block--prize">
+          <lucide-icon [img]="trophyIcon" [size]="15" aria-hidden="true" />
+          <div>
+            <span class="spec-label">PRIZE POOL</span>
+            <strong class="spec-val font-numeric">{{ config.prizePool.headline }}</strong>
+          </div>
+        </li>
+      </ul>
+
+      <p class="hero-inclusions-line">
+        <span>Registration Kit</span>
+        <span aria-hidden="true">·</span>
+        <span>Lunch</span>
+        <span aria-hidden="true">·</span>
+        <span>Participation E-Certificate</span>
+      </p>
+
+      <!-- Left-Aligned Actions -->
+      <div #actionsEl class="hero-actions">
+        @if (eventState.presentation().primaryCtaEnabled) {
+          <a class="royal-gold-btn hero-primary-cta" [href]="primaryCtaHref()" data-testid="hero-register-cta">
+            <span>{{ primaryCtaLabel() }}</span>
+            <lucide-icon [img]="arrowIcon" [size]="17" aria-hidden="true" />
+          </a>
+        } @else {
+          <button type="button" class="royal-gold-btn hero-primary-cta" disabled data-testid="hero-register-cta">
+            <span>{{ primaryCtaLabel() }}</span>
+          </button>
+        }
+
+        <a class="titanium-outline-btn hero-secondary-cta" href="#domains">
+          <span>EXPLORE DOMAINS</span>
+          <lucide-icon [img]="chevronDownIcon" [size]="17" aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom Hero Area: Prominent Doomsday Countdown -->
+    <div class="hero-countdown-dock">
+      <app-countdown />
+    </div>
+  </div>
+</section>

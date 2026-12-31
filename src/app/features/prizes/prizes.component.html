@@ -1,0 +1,108 @@
+<section
+  #prizesSection
+  id="prizes"
+  class="prizes-section section-shell-pad"
+  [class.prizes-section--illuminated]="highlightActive()"
+  aria-labelledby="prizes-heading"
+>
+  <div class="section-container-stack">
+    <div class="prizes-header">
+      <span class="section-eyebrow">CHAMPIONSHIP REWARDS · {{ prizePool.totalCashNote.toUpperCase() }}</span>
+      <h2 id="prizes-heading" class="prizes-headline font-numeric">
+        {{ prizePool.headline }}
+      </h2>
+      <p class="prizes-lead">
+        Recognizing top engineering execution, technical depth, and working prototypes built
+        during the hackathon.
+      </p>
+    </div>
+
+    <!-- Selective Three.js Trophy & Podium Stage -->
+    <div class="trophies-stage titanium-panel doomsday-clip-lg">
+      <div
+        #trophiesHost
+        class="trophies-webgl-host"
+        [class.trophies-webgl-host--active]="webglActive()"
+      ></div>
+
+      @if (!webglActive()) {
+        <div class="trophies-fallback" data-testid="prizes-fallback-trophies" aria-hidden="true">
+          <svg viewBox="0 0 420 200" fill="none">
+            <ellipse cx="210" cy="176" rx="158" ry="8" fill="#000000" fill-opacity="0.08" />
+            <rect x="65" y="106" width="84" height="68" fill="#B8C7D9" stroke="#152A49" stroke-opacity="0.22" />
+            <line x1="65" y1="114" x2="149" y2="114" stroke="#152A49" stroke-opacity="0.55" stroke-width="2" />
+            <circle cx="107" cy="74" r="22" fill="#E2E8F0" stroke="#168BFF" stroke-width="2" />
+            <rect x="168" y="82" width="84" height="92" fill="#152A49" stroke="#D4AF37" stroke-opacity="0.7" />
+            <line x1="168" y1="90" x2="252" y2="90" stroke="#F4D67B" stroke-width="2" />
+            <polygon points="210,24 234,64 210,80 186,64" fill="#F4D67B" stroke="#0B1326" stroke-width="1.5" />
+            <rect x="271" y="122" width="84" height="52" fill="#B8C7D9" stroke="#152A49" stroke-opacity="0.22" />
+            <line x1="271" y1="130" x2="355" y2="130" stroke="#152A49" stroke-opacity="0.55" stroke-width="2" />
+            <circle cx="313" cy="92" r="20" fill="#CD8E5E" stroke="#152A49" stroke-width="1.5" />
+          </svg>
+        </div>
+      }
+    </div>
+
+    <!-- Accessible HTML Prize Tiers (Always visible regardless of WebGL/scroll) -->
+    <div class="prizes-grid">
+      @for (tier of prizePool.tiers; track tier.rank) {
+        <article
+          class="prize-card doomsday-clip-md"
+          [class.prize-card--first]="tier.rank === 1"
+          [class.prize-card--second]="tier.rank === 2"
+          [class.prize-card--third]="tier.rank === 3"
+        >
+          <div class="prize-card-top">
+            <span class="prize-rank font-numeric">0{{ tier.rank }}</span>
+            <span class="prize-badge doomsday-clip-sm" aria-hidden="true">
+              @switch (tier.rank) {
+                @case (1) {
+                  <lucide-icon [img]="trophyIcon" [size]="20" />
+                }
+                @case (2) {
+                  <lucide-icon [img]="awardIcon" [size]="20" />
+                }
+                @case (3) {
+                  <lucide-icon [img]="medalIcon" [size]="20" />
+                }
+              }
+            </span>
+          </div>
+
+          <h3 class="prize-tier-label font-heading">{{ tier.label }}</h3>
+          <p class="prize-amount font-numeric">{{ tier.formattedAmount }}</p>
+          <p class="prize-subtitle">{{ tier.subtitle }}</p>
+        </article>
+      }
+    </div>
+
+    <!-- Special Awards & Participation Certificates Strip -->
+    <div
+      class="special-awards-strip titanium-panel doomsday-clip-md"
+      data-testid="special-awards-strip"
+      aria-label="Special awards and participation certificates"
+    >
+      <div class="special-award-item">
+        <span class="special-icon-box doomsday-clip-sm" aria-hidden="true">
+          <lucide-icon [img]="shieldIcon" [size]="18" />
+        </span>
+        <div>
+          <span class="special-kicker font-mono-tech">SPECIAL AWARDS · SHIELDS</span>
+          <p class="special-desc">{{ prizePool.specialAwardsNote }}</p>
+        </div>
+      </div>
+
+      <div class="special-divider" aria-hidden="true"></div>
+
+      <div class="special-award-item">
+        <span class="special-icon-box doomsday-clip-sm" aria-hidden="true">
+          <lucide-icon [img]="badgeCheckIcon" [size]="18" />
+        </span>
+        <div>
+          <span class="special-kicker font-mono-tech">PARTICIPATION E-CERTIFICATES</span>
+          <p class="special-desc">{{ prizePool.participationCertificateNote }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

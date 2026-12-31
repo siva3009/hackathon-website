@@ -1,0 +1,50 @@
+@if (config.sectionVisibility.benefits) {
+  <section
+    id="benefits"
+    class="benefits-section circuit-grid-bg"
+    aria-labelledby="benefits-heading"
+  >
+    <div class="benefits-container">
+      <div class="benefits-header">
+        <span class="section-eyebrow">PARTICIPANT BENEFITS</span>
+        <h2 id="benefits-heading" class="section-heading benefits-title">
+          What's Included
+        </h2>
+        <p class="section-lead">
+          Every verified registration includes core event provisions alongside a national-level
+          engineering experience.
+        </p>
+      </div>
+
+      <!-- Three Official Inclusions -->
+      <div class="inclusions-grid">
+        @for (item of config.benefitsIncluded; track item.id; let idx = $index) {
+          <article class="inclusion-card titanium-panel doomsday-clip-md">
+            <div class="inclusion-top">
+              <span class="inclusion-num font-numeric">0{{ idx + 1 }}</span>
+              <span class="inclusion-icon doomsday-clip-sm" aria-hidden="true">
+                <lucide-icon [img]="getInclusionIcon(item.id)" [size]="20" />
+              </span>
+            </div>
+            <h3 class="inclusion-title font-heading">{{ item.title }}</h3>
+            <p class="inclusion-desc">{{ item.description }}</p>
+          </article>
+        }
+      </div>
+
+      <!-- Experience Highlights Strip -->
+      <div class="highlights-strip navy-monolith doomsday-clip-md">
+        @for (hl of config.benefitHighlights; track hl; let idx = $index) {
+          <div class="highlight-item">
+            <span class="highlight-icon" aria-hidden="true">
+              <lucide-icon [img]="highlightIcons[idx]" [size]="18" />
+            </span>
+            <div>
+              <h3 class="highlight-title font-heading">{{ hl }}</h3>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+}

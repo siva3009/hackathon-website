@@ -1,0 +1,157 @@
+<section
+  id="contact"
+  class="contact-section circuit-grid-bg"
+  aria-labelledby="contact-heading"
+>
+  <div class="contact-container">
+    <div class="contact-header">
+      <span class="section-eyebrow">CAMPUS LOCATION &amp; OFFICIAL CHANNELS</span>
+      <h2 id="contact-heading" class="section-heading contact-title">
+        Venue &amp; Contact
+      </h2>
+    </div>
+
+    <div class="contact-grid">
+      <!-- Verified Venue & Contact Details -->
+      <article class="venue-panel titanium-panel doomsday-clip-lg">
+        <div class="venue-block">
+          <div class="venue-kicker font-mono-tech">
+            <lucide-icon [img]="mapPinIcon" [size]="15" aria-hidden="true" />
+            <span>EVENT VENUE</span>
+          </div>
+          <h3 class="venue-name font-heading">{{ config.venue.name }} ({{ config.venue.shortName }})</h3>
+          <p class="venue-address">
+            {{ config.venue.addressLine }}<br />
+            {{ config.venue.cityStatePin }}
+          </p>
+        </div>
+
+        <div class="carbon-seam-rule" aria-hidden="true"></div>
+
+        <div class="venue-meta-grid">
+          <div class="venue-meta-item">
+            <lucide-icon [img]="calendarIcon" [size]="16" aria-hidden="true" />
+            <div>
+              <span class="font-mono-tech">DATE</span>
+              <strong>{{ config.eventDateDisplay }}</strong>
+            </div>
+          </div>
+
+          <div class="venue-meta-item">
+            <lucide-icon [img]="clockIcon" [size]="16" aria-hidden="true" />
+            <div>
+              <span class="font-mono-tech">CHECK-IN &amp; SCHEDULE</span>
+              <strong>Check-In {{ config.reportingTimeDisplay }} · Results 8:00 PM</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-channels" aria-label="Official contact and social links">
+          @if (config.contacts.officialEmail; as email) {
+            <a class="channel-row" [href]="'mailto:' + email">
+              <lucide-icon [img]="mailIcon" [size]="16" aria-hidden="true" />
+              <span class="channel-label font-mono-tech">EMAIL</span>
+              <span>{{ email }}</span>
+            </a>
+          }
+
+          @for (social of config.contacts.socialLinks; track social.id) {
+            <a
+              class="channel-row"
+              [href]="social.url"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <lucide-icon
+                [img]="social.id === 'instagram' ? instagramIcon : globeIcon"
+                [size]="16"
+                aria-hidden="true"
+              />
+              <span class="channel-label font-mono-tech">{{ social.label.toUpperCase() }}</span>
+              <span>{{ social.handle ?? social.url }}</span>
+              <lucide-icon [img]="externalIcon" [size]="13" aria-hidden="true" />
+            </a>
+          }
+
+          <a class="channel-row" href="#coordinators">
+            <lucide-icon [img]="usersIcon" [size]="16" aria-hidden="true" />
+            <span class="channel-label font-mono-tech">COORDINATORS</span>
+            <span>View Staff &amp; Student Coordinator Contacts</span>
+          </a>
+
+          @if (configuredPlatforms().length > 0) {
+            <div class="platform-listings" data-testid="platform-listings">
+              @for (platform of configuredPlatforms(); track platform.id) {
+                <a
+                  class="platform-pill font-mono-tech doomsday-clip-sm"
+                  [href]="platform.url!"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{{ platform.label }}</span>
+                  <lucide-icon [img]="externalIcon" [size]="13" aria-hidden="true" />
+                </a>
+              }
+            </div>
+          }
+
+          <div class="venue-actions">
+            <a
+              class="royal-gold-btn venue-btn"
+              [href]="config.venue.mapsLinkUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <lucide-icon [img]="navIcon" [size]="16" aria-hidden="true" />
+              <span>OPEN DIRECTIONS</span>
+            </a>
+
+            <a
+              class="titanium-outline-btn venue-btn"
+              [href]="config.officialEventWebsiteUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <lucide-icon [img]="globeIcon" [size]="16" aria-hidden="true" />
+              <span>OFFICIAL WEBSITE</span>
+              <lucide-icon [img]="externalIcon" [size]="14" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Click-to-Load Campus Map (zero initial third-party embed overhead) -->
+      <div class="map-panel titanium-panel doomsday-clip-lg">
+        @if (mapLoaded()) {
+          <iframe
+            class="campus-map-iframe"
+            [src]="safeMapUrl"
+            title="Prince Shri Venkateshwara Padmavathy Engineering College Location Map"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        } @else {
+          <div class="map-placeholder">
+            <span class="map-badge doomsday-clip-sm" aria-hidden="true">
+              <lucide-icon [img]="mapIcon" [size]="24" />
+            </span>
+            <h3 class="font-heading">PSVPEC Ponmar Campus Map</h3>
+            <p>
+              Load the interactive Google Maps preview for {{ config.venue.addressLine }},
+              {{ config.venue.cityStatePin }}.
+            </p>
+            <button
+              type="button"
+              class="royal-gold-btn"
+              data-testid="load-map-btn"
+              (click)="loadInteractiveMap()"
+            >
+              <lucide-icon [img]="mapPinIcon" [size]="16" aria-hidden="true" />
+              <span>LOAD CAMPUS MAP</span>
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,119 @@
+<section
+  #aboutSection
+  id="about"
+  class="about-section"
+  aria-labelledby="about-heading"
+>
+  <div class="about-container">
+    <div
+      class="about-asymmetric"
+      [class.about-asymmetric--with-3d]="journeyService.emblem3dActive()"
+    >
+      <!-- Reserved Left Medallion Stage Anchor & Compact Statistics (desktop/tablet) -->
+      @if (journeyService.emblem3dActive()) {
+        <div class="about-stage-column">
+          <div
+            class="about-logo-anchor"
+            data-logo-anchor="about"
+            data-testid="about-logo-anchor"
+            aria-hidden="true"
+          ></div>
+
+          <div class="about-metrics-trio" data-reveal>
+            <div class="metric-tile titanium-panel doomsday-clip-sm">
+              <lucide-icon [img]="cpuIcon" [size]="17" aria-hidden="true" />
+              <strong class="numeric-stat">{{ formattedDomainCount }}</strong>
+              <span>Official Domains</span>
+            </div>
+            <div class="metric-tile titanium-panel doomsday-clip-sm">
+              <lucide-icon [img]="layersIcon" [size]="17" aria-hidden="true" />
+              <strong class="numeric-stat">12 HRS</strong>
+              <span>Hackathon Format</span>
+            </div>
+            <div class="metric-tile titanium-panel doomsday-clip-sm metric-tile--wide">
+              <lucide-icon [img]="usersIcon" [size]="17" aria-hidden="true" />
+              <div>
+                <strong class="numeric-stat">150–200</strong>
+                <span>Expected Participation (Anticipated Turnout)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Main Right Editorial & Organizers Column (opposite left-docked 3D medallion) -->
+      <div class="about-editorial" data-reveal>
+        <span class="section-eyebrow">ABOUT THE HACKATHON</span>
+        <h2 id="about-heading" class="about-display font-heading">
+          Where Innovation
+          <span class="accent-navy">Meets Opportunity</span>
+        </h2>
+
+        <p class="about-prose">
+          <strong>{{ config.eventName }}</strong> is a <strong>{{ config.eventCategory }}</strong>
+          hosted by <strong>{{ config.institution }} ({{ config.institutionShort }})</strong>.
+          Jointly organized by the Departments of ECE, EEE, and Mechanical Engineering (MECH), it
+          brings together an expected <strong class="numeric-stat">150–200</strong> participants across
+          undergraduate and postgraduate teams to ideate, architect, and build practical engineering solutions.
+        </p>
+
+        <div class="carbon-seam-rule" aria-hidden="true"></div>
+
+        <!-- Institutional Vision Quote -->
+        <blockquote class="vision-block titanium-panel doomsday-clip-md">
+          <span class="vision-kicker">INSTITUTIONAL VISION</span>
+          <p class="vision-text">
+            “To cultivate a culture of innovation, hands-on learning, and problem-solving among
+            students by providing a collaborative platform to apply engineering principles to
+            real-world challenges.”
+          </p>
+        </blockquote>
+
+        <div class="organizers-monolith navy-monolith doomsday-clip-lg">
+          <div class="monolith-header">
+            <lucide-icon [img]="buildingIcon" [size]="17" aria-hidden="true" />
+            <span>ORGANIZING DEPARTMENTS</span>
+          </div>
+          <h3 class="monolith-institution font-heading">
+            {{ config.institution }} ({{ config.institutionShort }})
+          </h3>
+          <ul class="organizer-list">
+            @for (org of config.organizers; track org) {
+              <li>
+                <span class="org-marker" aria-hidden="true"></span>
+                <span>{{ org }}</span>
+              </li>
+            }
+          </ul>
+          <div class="monolith-meta font-numeric">
+            <span>{{ config.eventDateDisplay.toUpperCase() }}</span>
+            <span>·</span>
+            <span>CHECK-IN {{ config.reportingTimeDisplay }}</span>
+          </div>
+        </div>
+
+        @if (!journeyService.emblem3dActive()) {
+          <div class="about-metrics-trio">
+            <div class="metric-tile titanium-panel doomsday-clip-sm">
+              <lucide-icon [img]="cpuIcon" [size]="17" aria-hidden="true" />
+              <strong class="numeric-stat">{{ formattedDomainCount }}</strong>
+              <span>Official Domains</span>
+            </div>
+            <div class="metric-tile titanium-panel doomsday-clip-sm">
+              <lucide-icon [img]="layersIcon" [size]="17" aria-hidden="true" />
+              <strong class="numeric-stat">12 HRS</strong>
+              <span>Hackathon Format</span>
+            </div>
+            <div class="metric-tile titanium-panel doomsday-clip-sm metric-tile--wide">
+              <lucide-icon [img]="usersIcon" [size]="17" aria-hidden="true" />
+              <div>
+                <strong class="numeric-stat">150–200</strong>
+                <span>Expected Participation (Anticipated Turnout)</span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>

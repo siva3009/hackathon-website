@@ -1,0 +1,67 @@
+<section
+  id="faq"
+  class="faq-section"
+  aria-labelledby="faq-heading"
+>
+  <div class="faq-container">
+    <div class="faq-layout">
+      <div class="faq-intro">
+        <span class="section-eyebrow">PARTICIPANT GUIDE</span>
+        <h2 id="faq-heading" class="section-heading faq-title">
+          Frequently Asked Questions
+        </h2>
+        <p class="faq-lead">
+          Official answers covering event details, UG/PG eligibility, team rules, fees, inclusions,
+          domains, reporting time, and organizer channels.
+        </p>
+        <div class="faq-note titanium-panel doomsday-clip-sm">
+          <lucide-icon [img]="helpIcon" [size]="17" aria-hidden="true" />
+          <span>
+            For any query not covered here, reach out through the official email, social links,
+            or coordinator contacts below.
+          </span>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        @for (item of faqs; track item.id; let idx = $index) {
+          <div
+            class="faq-item titanium-panel doomsday-clip-sm"
+            [class.faq-item--open]="isOpen(item.id)"
+          >
+            <h3 class="faq-q-heading">
+              <button
+                type="button"
+                class="faq-trigger"
+                [id]="'faq-trigger-' + item.id"
+                [attr.aria-expanded]="isOpen(item.id)"
+                [attr.aria-controls]="'faq-panel-' + item.id"
+                (click)="toggle(item.id)"
+              >
+                <span class="faq-num font-numeric">{{ idx + 1 < 10 ? '0' + (idx + 1) : idx + 1 }}</span>
+                <span class="faq-question font-heading">{{ item.question }}</span>
+                <lucide-icon
+                  class="faq-chevron"
+                  [img]="chevronIcon"
+                  [size]="18"
+                  aria-hidden="true"
+                />
+              </button>
+            </h3>
+
+            @if (isOpen(item.id)) {
+              <div
+                class="faq-panel"
+                role="region"
+                [id]="'faq-panel-' + item.id"
+                [attr.aria-labelledby]="'faq-trigger-' + item.id"
+              >
+                <p>{{ item.answer }}</p>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>

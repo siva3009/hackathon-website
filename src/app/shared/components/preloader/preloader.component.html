@@ -1,0 +1,43 @@
+@if (!isDismissed()) {
+  <div
+    class="preloader-overlay"
+    [class.preloader-overlay--exiting]="isExiting()"
+    role="status"
+    aria-live="polite"
+    aria-label="Loading Prince iSolve Hack'27"
+  >
+    <div class="preloader-grid" aria-hidden="true"></div>
+
+    <div class="preloader-core titanium-panel doomsday-clip-lg">
+      <div class="preloader-logo-wrap">
+        <span class="preloader-gold-arc" aria-hidden="true"></span>
+        @if (config.assets.officialLogoSmallUrl ?? config.assets.officialLogoUrl; as logoSrc) {
+          <img
+            [src]="logoSrc"
+            [alt]="config.assets.officialLogoAlt"
+            class="preloader-logo-img"
+            width="86"
+            height="84"
+          />
+        }
+      </div>
+
+      <div class="preloader-brand">
+        <span class="preloader-kicker">{{ config.institutionShort }} · {{ config.organizerDepartmentsShort }}</span>
+        <strong class="preloader-title">PRINCE iSOLVE HACK'27</strong>
+      </div>
+
+      <div class="preloader-energy-bar" aria-hidden="true">
+        <span class="preloader-energy-fill"></span>
+      </div>
+
+      <button
+        type="button"
+        class="preloader-skip royal-gold-btn"
+        (click)="dismissImmediately()"
+      >
+        ENTER
+      </button>
+    </div>
+  </div>
+}

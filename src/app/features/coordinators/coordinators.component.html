@@ -1,0 +1,140 @@
+@if (showSection()) {
+  <section
+    id="coordinators"
+    class="coordinators-section"
+    aria-labelledby="organizers-heading"
+  >
+    <div class="coordinators-container">
+      <div class="coordinators-header">
+        <span class="section-eyebrow">ORGANIZING COMMITTEE · {{ config.institutionShort }}</span>
+        <h2 id="organizers-heading" class="section-heading coordinators-title">
+          Conveners &amp; Coordinators
+        </h2>
+      </div>
+
+      <!-- Dedicated Conveners Subsection -->
+      @if (showConveners()) {
+        <div id="conveners" class="org-subsection" aria-labelledby="conveners-heading">
+          <div class="sub-header">
+            <span class="sub-kicker font-mono-tech">INSTITUTIONAL LEADERSHIP</span>
+            <h3 id="conveners-heading" class="sub-title font-heading">Conveners</h3>
+          </div>
+
+          <div class="conveners-grid">
+            @for (person of conveners(); track person.name) {
+              <article class="coord-card coord-card--convener titanium-panel doomsday-clip-md">
+                @if (person.photoUrl) {
+                  <img
+                    [src]="person.photoUrl"
+                    [alt]="person.name"
+                    loading="lazy"
+                    class="coord-avatar"
+                  />
+                } @else {
+                  <div class="coord-monogram coord-monogram--convener doomsday-clip-sm" aria-hidden="true">
+                    <lucide-icon [img]="convenerIcon" [size]="20" />
+                  </div>
+                }
+                <div class="coord-body">
+                  <span class="coord-role font-mono-tech">CONVENER</span>
+                  <h4 class="coord-name font-heading">{{ person.name }}</h4>
+                  <p class="coord-designation">{{ person.role }}</p>
+                  <p class="coord-dept">{{ person.department }}</p>
+                </div>
+              </article>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Staff Coordinators Subsection -->
+      @if (showFaculty()) {
+        <div id="staff-coordinators" class="org-subsection" aria-labelledby="staff-heading">
+          <div class="sub-header">
+            <span class="sub-kicker font-mono-tech">FACULTY COORDINATION</span>
+            <h3 id="staff-heading" class="sub-title font-heading">Staff Coordinators</h3>
+          </div>
+
+          <div class="coordinators-grid coordinators-grid--two">
+            @for (person of faculty(); track person.name) {
+              <article class="coord-card titanium-panel doomsday-clip-md">
+                @if (person.photoUrl) {
+                  <img
+                    [src]="person.photoUrl"
+                    [alt]="person.name"
+                    loading="lazy"
+                    class="coord-avatar"
+                  />
+                } @else {
+                  <div class="coord-monogram doomsday-clip-sm" aria-hidden="true">
+                    <lucide-icon [img]="facultyIcon" [size]="19" />
+                  </div>
+                }
+                <div class="coord-body">
+                  <span class="coord-role font-mono-tech">STAFF COORDINATOR</span>
+                  <h4 class="coord-name font-heading">{{ person.name }}</h4>
+                  <p class="coord-designation">{{ person.role }}</p>
+                  @if (person.phone; as phone) {
+                    <a
+                      class="coord-phone font-numeric"
+                      [href]="formatTelHref(phone)"
+                      [attr.aria-label]="'Call ' + person.name + ' at ' + phone"
+                    >
+                      <lucide-icon [img]="phoneIcon" [size]="14" aria-hidden="true" />
+                      <span>{{ phone }}</span>
+                    </a>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Student Coordinators Subsection -->
+      @if (showStudents()) {
+        <div id="student-coordinators" class="org-subsection" aria-labelledby="students-heading">
+          <div class="sub-header">
+            <span class="sub-kicker font-mono-tech">STUDENT ORGANIZING TEAM</span>
+            <h3 id="students-heading" class="sub-title font-heading">Student Coordinators</h3>
+          </div>
+
+          <div class="coordinators-grid coordinators-grid--four">
+            @for (person of students(); track person.name) {
+              <article class="coord-card titanium-panel doomsday-clip-md">
+                @if (person.photoUrl) {
+                  <img
+                    [src]="person.photoUrl"
+                    [alt]="person.name"
+                    loading="lazy"
+                    class="coord-avatar"
+                  />
+                } @else {
+                  <div class="coord-monogram doomsday-clip-sm" aria-hidden="true">
+                    <lucide-icon [img]="studentIcon" [size]="19" />
+                  </div>
+                }
+                <div class="coord-body">
+                  <span class="coord-role font-mono-tech">STUDENT COORDINATOR</span>
+                  <h4 class="coord-name font-heading">{{ person.name }}</h4>
+                  @if (person.phone; as phone) {
+                    <a
+                      class="coord-phone font-numeric"
+                      [href]="formatTelHref(phone)"
+                      [attr.aria-label]="'Call ' + person.name + ' at ' + phone"
+                    >
+                      <lucide-icon [img]="phoneIcon" [size]="14" aria-hidden="true" />
+                      <span>{{ phone }}</span>
+                    </a>
+                  } @else {
+                    <p class="coord-phone-muted font-mono-tech">Contact not provided</p>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+}

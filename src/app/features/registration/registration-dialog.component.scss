@@ -1,0 +1,67 @@
+.reg-dialog-backdrop {
+  position: fixed; inset: 0; z-index: 800; display: grid; place-items: center; padding: 1rem;
+  background: rgba(8, 15, 28, 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); overflow-y: auto;
+}
+
+.reg-dialog {
+  width: min(100%, 660px); padding: 1.35rem; display: flex; flex-direction: column; gap: 1rem;
+  background: var(--surface); border: 1px solid var(--border-gold); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25); color: var(--text-primary);
+}
+
+.dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.dialog-kicker { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; color: var(--gold-text); }
+.dialog-title { margin: 0.18rem 0 0; font-size: 1.3rem; color: var(--heading); }
+
+.dialog-close {
+  width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); background: var(--surface-secondary); color: var(--heading); cursor: pointer; flex-shrink: 0;
+  &:hover { border-color: var(--brand-blue); background: var(--surface); }
+}
+
+.dialog-fee-strip {
+  padding: 0.85rem 1.05rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.7rem;
+  span { display: block; font-size: 0.66rem; letter-spacing: 0.09em; color: var(--brand-gold-light); }
+  strong { font-size: 1.65rem; color: var(--brand-gold-light); }
+}
+
+.fee-scope { font-size: 0.72rem; color: var(--surface-platinum); }
+.dialog-payment-grid { display: grid; grid-template-columns: 1fr; gap: 0.95rem; }
+
+.qr-panel {
+  padding: 0.95rem; border: 1px solid var(--border); background: var(--surface-secondary);
+  display: flex; flex-direction: column; align-items: center; gap: 0.7rem; text-align: center;
+}
+
+.upi-qr-img {
+  width: 170px; height: 170px; object-fit: contain; background: #ffffff;
+  padding: 0.45rem; border: 1px solid var(--border);
+}
+
+.recipient-meta {
+  display: flex; flex-direction: column; gap: 0.18rem;
+  strong { font-family: var(--font-heading); font-size: 0.96rem; color: var(--heading); }
+}
+
+.meta-label { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.09em; color: var(--gold-text); }
+.meta-upi { font-size: 0.76rem; color: var(--text-primary); }
+.instructions-panel { h4 { margin: 0 0 0.45rem; font-size: 1rem; color: var(--heading); } }
+.step-list { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.88rem; line-height: 1.5; color: var(--text-body); }
+
+.dialog-verification-note {
+  display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.75rem 0.9rem;
+  background: rgba(22, 139, 255, 0.1); border: 1px solid var(--border-blue); font-size: 0.82rem; line-height: 1.46; color: var(--text-primary);
+  lucide-icon { flex-shrink: 0; margin-top: 2px; color: var(--blue-text); }
+}
+
+.dialog-unavailable {
+  display: flex; align-items: flex-start; gap: 0.7rem; padding: 0.95rem; background: var(--surface-secondary); border: 1px solid var(--border);
+  lucide-icon { flex-shrink: 0; margin-top: 2px; color: var(--blue-text); }
+  strong { display: block; font-family: var(--font-heading); color: var(--heading); }
+  p { margin: 0.25rem 0 0; font-size: 0.9rem; line-height: 1.48; color: var(--text-body); }
+}
+
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.7rem; a { text-decoration: none; } }
+
+@media (min-width: 640px) {
+  .dialog-payment-grid { grid-template-columns: 220px minmax(0, 1fr); align-items: start; }
+}

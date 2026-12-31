@@ -1,0 +1,72 @@
+.resources-section {
+  padding: 2rem var(--gutter);
+  background-color: var(--page-bg);
+  border-top: 1px solid var(--divider);
+}
+
+.resources-container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.resources-title {
+  margin: 0.35rem 0 0;
+  font-size: var(--text-section);
+}
+
+.resources-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.1rem;
+}
+
+.resource-card {
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.resource-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--gold-text);
+}
+
+.resource-cat {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.resource-title {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--heading);
+}
+
+.resource-desc {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  flex: 1;
+}
+
+.resource-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.4rem;
+}
+
+.resource-btn {
+  text-decoration: none;
+  min-height: 42px;
+  padding: 0.55rem 1.05rem;
+  font-size: 0.78rem;
+}

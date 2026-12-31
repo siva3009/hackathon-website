@@ -1,0 +1,121 @@
+@if (isOpen()) {
+  <div
+    class="reg-dialog-backdrop"
+    role="presentation"
+    (click)="onBackdropClick($event)"
+  >
+    <div
+      class="reg-dialog titanium-panel doomsday-clip-lg"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="reg-dialog-title"
+    >
+      <div class="dialog-header">
+        <div>
+          <span class="dialog-kicker font-mono-tech">OFFICIAL REGISTRATION PORTAL</span>
+          <h3 id="reg-dialog-title" class="dialog-title font-heading">
+            {{ categoryTitle() }}
+          </h3>
+        </div>
+        <button
+          #closeBtn
+          type="button"
+          class="dialog-close doomsday-clip-sm"
+          aria-label="Close registration dialog"
+          (click)="closed.emit()"
+        >
+          <lucide-icon [img]="closeIcon" [size]="18" aria-hidden="true" />
+        </button>
+      </div>
+
+      <div class="dialog-fee-strip navy-monolith doomsday-clip-sm">
+        <div>
+          <span class="font-mono-tech">APPLICABLE TEAM FEE</span>
+          <strong class="font-numeric">₹{{ applicableFee() }}</strong>
+        </div>
+        <span class="fee-scope font-mono-tech">
+          {{ eventState.effectiveRegistrationConfig().teamSizeMin }}–{{
+            eventState.effectiveRegistrationConfig().teamSizeMax
+          }} PARTICIPANTS · KIT, LUNCH &amp; E-CERTIFICATE
+        </span>
+      </div>
+
+      @if (canProceed() && formUrl(); as verifiedFormUrl) {
+        <div class="dialog-payment-grid">
+          <div class="qr-panel">
+            <img
+              class="upi-qr-img"
+              [src]="eventState.effectiveRegistrationConfig().paymentQrImageUrl!"
+              alt="Official organizer-approved UPI QR code"
+              loading="lazy"
+            />
+            <div class="recipient-meta">
+              <span class="meta-label font-mono-tech">APPROVED RECIPIENT</span>
+              <strong>{{ eventState.effectiveRegistrationConfig().upiRecipientName }}</strong>
+              @if (eventState.effectiveRegistrationConfig().upiId; as upiId) {
+                <span class="meta-upi font-mono-tech">UPI ID: {{ upiId }}</span>
+              }
+            </div>
+          </div>
+
+          <div class="instructions-panel">
+            <h4 class="font-heading">Payment & Registration Steps</h4>
+            <ol class="step-list">
+              @for (
+                step of eventState.effectiveRegistrationConfig().paymentInstructions;
+                track step
+              ) {
+                <li>{{ step }}</li>
+              }
+            </ol>
+          </div>
+        </div>
+
+        <div class="dialog-verification-note">
+          <lucide-icon [img]="shieldIcon" [size]="16" aria-hidden="true" />
+          <span>
+            Submitting the Google Form does not constitute instant approval. Payment verification
+            and registration confirmation are completed by the organizing committee.
+          </span>
+        </div>
+
+        <div class="dialog-actions">
+          <a
+            class="royal-gold-btn dialog-form-cta"
+            [href]="verifiedFormUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>OPEN OFFICIAL GOOGLE FORM</span>
+            <lucide-icon [img]="externalIcon" [size]="16" aria-hidden="true" />
+          </a>
+          <button
+            type="button"
+            class="titanium-outline-btn"
+            (click)="closed.emit()"
+          >
+            CLOSE
+          </button>
+        </div>
+      } @else {
+        <div class="dialog-unavailable">
+          <lucide-icon [img]="alertIcon" [size]="20" aria-hidden="true" />
+          <div>
+            <strong>Official Registration Details Awaiting Publication</strong>
+            <p>{{ eventState.registrationStatus().statusReason }}</p>
+          </div>
+        </div>
+
+        <div class="dialog-actions">
+          <button
+            type="button"
+            class="titanium-outline-btn"
+            (click)="closed.emit()"
+          >
+            CLOSE
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}

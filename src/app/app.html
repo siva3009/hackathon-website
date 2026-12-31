@@ -1,0 +1,46 @@
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<app-preloader />
+
+<app-navbar />
+
+<main id="main-content" tabindex="-1">
+  <app-logo-journey>
+    <app-hero />
+    <app-about />
+    <app-domains />
+  </app-logo-journey>
+  <app-prizes />
+
+  @defer (on immediate) {
+    <app-timeline />
+    <app-agenda />
+    <app-eligibility />
+    <app-benefits />
+    <app-registration />
+  } @placeholder {
+    <div aria-hidden="true"></div>
+  }
+
+  @defer (on idle) {
+    <app-gallery />
+    <app-resources />
+    <app-sponsors />
+  } @placeholder {
+    <div aria-hidden="true"></div>
+  }
+
+  @defer (on immediate) {
+    <app-coordinators />
+    <app-faq />
+    <app-contact />
+  } @placeholder {
+    <div aria-hidden="true"></div>
+  }
+</main>
+
+@defer (on immediate) {
+  <app-footer />
+} @placeholder {
+  <div aria-hidden="true"></div>
+}

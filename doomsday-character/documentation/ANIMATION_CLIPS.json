@@ -1,0 +1,163 @@
+{
+  "models": {
+    "high": "doomsday-character-high.glb",
+    "mobile": "doomsday-character-mobile.glb"
+  },
+  "character_height_m": 2.0,
+  "bone_count": 30,
+  "coordinate_orientation": "glTF_RightHanded_Y_Up_Forward_PlusZ",
+  "fps": 30,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration_sec": 5.0,
+      "frames": 150,
+      "loop": true,
+      "recommended_playback_speed": 1.0,
+      "recommended_transitions": [
+        "Walk",
+        "Turn_Left",
+        "Turn_Right",
+        "Arms_Crossed",
+        "Hand_Gesture",
+        "Inspect_Technology",
+        "Throne_Sit",
+        "Presentation",
+        "Final_Pose"
+      ],
+      "known_limitations": "Root world translation is intentionally zeroed for HTML-anchor GSAP/ScrollTrigger control; Throne_Sit lowers pelvis 0.44m for seat alignment."
+    },
+    {
+      "name": "Walk",
+      "duration_sec": 1.2,
+      "frames": 36,
+      "loop": true,
+      "recommended_playback_speed": 1.0,
+      "recommended_transitions": [
+        "Idle",
+        "Turn_Left",
+        "Turn_Right"
+      ],
+      "known_limitations": "Root world translation is intentionally zeroed for HTML-anchor GSAP/ScrollTrigger control; Throne_Sit lowers pelvis 0.44m for seat alignment."
+    },
+    {
+      "name": "Turn_Left",
+      "duration_sec": 1.5,
+      "frames": 45,
+      "loop": false,
+      "recommended_playback_speed": 1.0,
+      "recommended_transitions": [
+        "Idle",
+        "Walk"
+      ],
+      "known_limitations": "Root world translation is intentionally zeroed for HTML-anchor GSAP/ScrollTrigger control; Throne_Sit lowers pelvis 0.44m for seat alignment."
+    },
+    {
+      "name": "Turn_Right",
+      "duration_sec": 1.5,
+      "frames": 45,
+      "loop": false,
+      "recommended_playback_speed": 1.0,
+      "recommended_transitions": [
+        "Idle",
+        "Walk"
+      ],
+      "known_limitations": "Root world translation is intentionally zeroed for HTML-anchor GSAP/ScrollTrigger control; Throne_Sit lowers pelvis 0.44m for seat alignment."
+    },
+    {
+      "name": "Arms_Crossed",
+      "duration_sec": 2.5,
+      "frames": 75,
+      "loop": false,
+      "recommended_playback_speed": 1.0,
+      "recommended_transitions": [
+        "Idle",
+        "Hand_Gesture"
+      ],
+      "known_limitations": "Root world translation is intentionally zeroed for HTML-anchor GSAP/ScrollTrigger control; Throne_Sit lowers pelvis 0.44m for seat alignment."
+    },
+    {
+      "name": "Hand_Gesture",
+      "duration_sec": 2.5,
+      "frames": 75,
+      "loop": false,
+      "recommended_playback_speed": 1.0,
+      "recommended_transitions": [
+        "Idle",
+        "Arms_Crossed",
+        "Presentation"
+      ],
+      "known_limitations": "Root world translation is intentionally zeroed for HTML-anchor GSAP/ScrollTrigger control; Throne_Sit lowers pelvis 0.44m for seat alignment."
+    },
+    {
+      "name": "Inspect_Technology",
+      "duration_sec": 3.5,
+      "frames": 105,
+      "loop": true,
+      "recommended_playback_speed": 1.0,
+      "recommended_transitions": [
+        "Idle",
+        "Walk"
+      ],
+      "known_limitations": "Root world translation is intentionally zeroed for HTML-anchor GSAP/ScrollTrigger control; Throne_Sit lowers pelvis 0.44m for seat alignment."
+    },
+    {
+      "name": "Throne_Sit",
+      "duration_sec": 3.0,
+      "frames": 90,
+      "loop": false,
+      "recommended_playback_speed": 1.0,
+      "recommended_transitions": [
+        "Stand_Up"
+      ],
+      "known_limitations": "Root world translation is intentionally zeroed for HTML-anchor GSAP/ScrollTrigger control; Throne_Sit lowers pelvis 0.44m for seat alignment."
+    },
+    {
+      "name": "Stand_Up",
+      "duration_sec": 3.0,
+      "frames": 90,
+      "loop": false,
+      "recommended_playback_speed": 1.0,
+      "recommended_transitions": [
+        "Idle",
+        "Walk"
+      ],
+      "known_limitations": "Root world translation is intentionally zeroed for HTML-anchor GSAP/ScrollTrigger control; Throne_Sit lowers pelvis 0.44m for seat alignment."
+    },
+    {
+      "name": "Cloak_Idle",
+      "duration_sec": 5.0,
+      "frames": 150,
+      "loop": true,
+      "recommended_playback_speed": 1.0,
+      "recommended_transitions": [
+        "Idle",
+        "Walk"
+      ],
+      "known_limitations": "Root world translation is intentionally zeroed for HTML-anchor GSAP/ScrollTrigger control; Throne_Sit lowers pelvis 0.44m for seat alignment."
+    },
+    {
+      "name": "Presentation",
+      "duration_sec": 3.5,
+      "frames": 105,
+      "loop": false,
+      "recommended_playback_speed": 1.0,
+      "recommended_transitions": [
+        "Idle",
+        "Final_Pose"
+      ],
+      "known_limitations": "Root world translation is intentionally zeroed for HTML-anchor GSAP/ScrollTrigger control; Throne_Sit lowers pelvis 0.44m for seat alignment."
+    },
+    {
+      "name": "Final_Pose",
+      "duration_sec": 4.0,
+      "frames": 120,
+      "loop": true,
+      "recommended_playback_speed": 1.0,
+      "recommended_transitions": [
+        "Idle"
+      ],
+      "known_limitations": "Root world translation is intentionally zeroed for HTML-anchor GSAP/ScrollTrigger control; Throne_Sit lowers pelvis 0.44m for seat alignment."
+    }
+  ]
+}

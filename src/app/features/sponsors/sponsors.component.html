@@ -1,0 +1,46 @@
+@if (isVisible()) {
+  <section
+    id="sponsors"
+    class="sponsors-section"
+    aria-labelledby="sponsors-heading"
+  >
+    <div class="sponsors-container">
+      <div class="sponsors-header">
+        <span class="section-eyebrow">ECOSYSTEM SUPPORT</span>
+        <h2 id="sponsors-heading" class="section-heading sponsors-title">
+          Sponsors & Partners
+        </h2>
+      </div>
+
+      <div class="sponsors-grid">
+        @for (sponsor of items(); track sponsor.name) {
+          <article class="sponsor-card titanium-panel doomsday-clip-md">
+            @if (sponsor.category) {
+              <span class="sponsor-category font-mono-tech">{{ sponsor.category }}</span>
+            }
+            <img
+              [src]="sponsor.logoUrl"
+              [alt]="sponsor.name + ' logo'"
+              loading="lazy"
+              class="sponsor-logo"
+            />
+            <div class="sponsor-footer">
+              <h3 class="sponsor-name font-heading">{{ sponsor.name }}</h3>
+              @if (sponsor.websiteUrl) {
+                <a
+                  [href]="sponsor.websiteUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="sponsor-link"
+                  [attr.aria-label]="'Visit ' + sponsor.name"
+                >
+                  <lucide-icon [img]="externalIcon" [size]="15" aria-hidden="true" />
+                </a>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+}

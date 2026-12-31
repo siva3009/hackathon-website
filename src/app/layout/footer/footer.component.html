@@ -1,0 +1,99 @@
+<footer class="site-footer">
+  <div class="footer-arch-grid" aria-hidden="true"></div>
+  <div class="footer-container">
+    <div class="footer-grid">
+      <!-- Brand & Institution -->
+      <div class="footer-brand">
+        <div class="footer-brand-row">
+          @if (config.assets.officialLogoSmallUrl ?? config.assets.officialLogoUrl; as logoUrl) {
+            <img
+              [src]="logoUrl"
+              [alt]="config.assets.officialLogoAlt"
+              class="footer-official-logo"
+              width="66"
+              height="64"
+              loading="lazy"
+            />
+          }
+          <div>
+            <strong class="footer-title font-display">PRINCE iSOLVE HACK'27</strong>
+            <span class="footer-inst">{{ config.institution }} ({{ config.institutionShort }})</span>
+          </div>
+        </div>
+
+        <p class="footer-category font-mono-tech">
+          {{ config.eventCategory }} · {{ config.organizerDepartmentsShort }}
+        </p>
+
+        <ul class="footer-depts">
+          @for (dept of config.organizers; track dept) {
+            <li>{{ dept }}</li>
+          }
+        </ul>
+      </div>
+
+      <!-- Quick Links -->
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <h3 class="footer-heading font-mono-tech">NAVIGATION</h3>
+        <ul class="footer-links">
+          @for (link of quickLinks(); track link.href) {
+            <li>
+              <a [href]="link.href">{{ link.label }}</a>
+            </li>
+          }
+        </ul>
+      </nav>
+
+      <!-- Event Details & Official Links -->
+      <div class="footer-meta">
+        <h3 class="footer-heading font-mono-tech">OFFICIAL CHANNELS &amp; DETAILS</h3>
+        <p class="footer-meta-line">
+          <lucide-icon [img]="calendarIcon" [size]="15" aria-hidden="true" />
+          <span>{{ config.eventDateDisplay }} · Check-In {{ config.reportingTimeDisplay }} (7:30 AM – 8:00 PM IST)</span>
+        </p>
+        <p class="footer-meta-line">
+          <lucide-icon [img]="mapPinIcon" [size]="15" aria-hidden="true" />
+          <span>{{ config.venue.addressLine }}, {{ config.venue.cityStatePin }}</span>
+        </p>
+        <p class="footer-meta-line">
+          <lucide-icon [img]="mailIcon" [size]="15" aria-hidden="true" />
+          <a [href]="'mailto:' + config.contacts.officialEmail">{{ config.contacts.officialEmail }}</a>
+        </p>
+        <p class="footer-meta-line">
+          <lucide-icon [img]="instagramIcon" [size]="15" aria-hidden="true" />
+          <a
+            [href]="config.contacts.instagramUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >{{ config.contacts.instagramHandle }}</a>
+        </p>
+        <p class="footer-meta-line">
+          <lucide-icon [img]="globeIcon" [size]="15" aria-hidden="true" />
+          <a
+            [href]="config.officialEventWebsiteUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >{{ config.officialEventWebsiteUrl }}</a>
+        </p>
+
+        <div class="footer-divider" aria-hidden="true"></div>
+
+        <a
+          class="footer-inst-link"
+          [href]="config.institutionWebsiteUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>Official Institution Website ({{ config.institutionShort }})</span>
+          <lucide-icon [img]="externalIcon" [size]="14" aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p class="footer-copy">
+        © 2027 {{ config.eventName }} · {{ config.institution }} ({{ config.institutionShort }}). All Rights Reserved.
+      </p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,53 @@
+.eligibility-section { position: relative; padding: 1.75rem var(--gutter); background-color: var(--page-bg-alt); border-top: 1px solid var(--divider); }
+.eligibility-container { max-width: var(--container-max); margin-inline: auto; display: flex; flex-direction: column; gap: 1.15rem; }
+.eligibility-header { max-width: 740px; display: flex; flex-direction: column; gap: 0.35rem; }
+.eligibility-title { margin: 0; font-size: var(--text-section); }
+.eligibility-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+
+.guideline-panel {
+  padding: 1.15rem; display: flex; flex-direction: column; gap: 0.85rem; border-color: var(--border); transition: transform var(--transition-fast);
+  &:hover { transform: translateY(-2px); }
+}
+
+.panel-header { display: flex; align-items: center; gap: 0.85rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--divider); }
+
+.panel-icon {
+  width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--brand-navy); color: var(--brand-gold-light); border: 1px solid var(--border-gold); flex-shrink: 0;
+  &--light { background: rgba(22, 139, 255, 0.14); border: 1px solid rgba(72, 201, 232, 0.42); color: var(--brand-cyan); }
+}
+
+.panel-kicker { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.09em; color: var(--text-secondary); }
+.panel-title { margin: 0.12rem 0 0; font-size: 1.2rem; font-weight: 700; color: var(--heading); }
+
+.guideline-list {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.65rem;
+  li { display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.94rem; line-height: 1.5; color: var(--text-body); lucide-icon { flex-shrink: 0; margin-top: 3px; color: var(--blue-text); } }
+}
+
+.panel-footer-strip {
+  margin-top: auto; padding-top: 0.8rem; border-top: 1px solid var(--divider);
+  display: flex; align-items: center; gap: 0.5rem; font-size: 0.72rem; letter-spacing: 0.06em; color: var(--text-secondary);
+}
+
+.guideline-panel--rules {
+  .panel-header { border-bottom-color: rgba(212, 175, 55, 0.24); }
+  .panel-kicker, .panel-footer-strip { color: var(--brand-gold-light); }
+  .panel-title { color: var(--color-pure-white); }
+  .guideline-list li { color: var(--surface-platinum); lucide-icon { color: var(--brand-cyan); } }
+  .panel-footer-strip { border-top-color: rgba(212, 175, 55, 0.24); }
+}
+
+.ppt-note-bar { padding: 1rem 1.15rem; display: flex; flex-direction: column; gap: 0.7rem; border-color: var(--border); border-left: 3px solid var(--brand-gold); }
+.ppt-kicker { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; color: var(--gold-text); }
+.ppt-note-copy p { margin: 0.2rem 0 0; font-size: 0.91rem; line-height: 1.5; color: var(--text-body); }
+.ppt-pending { display: inline-flex; align-self: flex-start; padding: 0.42rem 0.75rem; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; color: var(--text-secondary); background: var(--surface-secondary); border: 1px solid var(--border); }
+.ppt-download-btn { text-decoration: none; align-self: flex-start; }
+
+@media (min-width: 768px) { .eligibility-section { padding: 2.25rem var(--gutter); } }
+
+@media (min-width: 1024px) {
+  .eligibility-section { padding: 2.85rem var(--gutter); }
+  .eligibility-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ppt-note-bar { flex-direction: row; align-items: center; justify-content: space-between; }
+}

@@ -1,0 +1,58 @@
+{
+  "previewUrl": "http://127.0.0.1:4302/",
+  "orbitChangedCamera": true,
+  "pausedButtonLabel": "Play",
+  "lastClipPlayed": "Final_Pose",
+  "high": {
+    "sizeBytes": 1356836,
+    "loadMs": 2584,
+    "stats": {
+      "tris": 15920,
+      "meshes": 41,
+      "bones": 30,
+      "height": 1.999999861538925
+    },
+    "clipCount": 12,
+    "clipNames": [
+      "Arms_Crossed",
+      "Cloak_Idle",
+      "Final_Pose",
+      "Hand_Gesture",
+      "Idle",
+      "Inspect_Technology",
+      "Presentation",
+      "Stand_Up",
+      "Throne_Sit",
+      "Turn_Left",
+      "Turn_Right",
+      "Walk"
+    ],
+    "clipDurations": {
+      "Arms_Crossed": 2.5,
+      "Cloak_Idle": 5,
+      "Final_Pose": 4,
+      "Hand_Gesture": 2.5,
+      "Idle": 5,
+      "Inspect_Technology": 3.5,
+      "Presentation": 3.5,
+      "Stand_Up": 3,
+      "Throne_Sit": 3,
+      "Turn_Left": 1.5,
+      "Turn_Right": 1.5,
+      "Walk": 1.2
+    }
+  },
+  "mobile": {
+    "sizeBytes": 1017316,
+    "loadMs": 552,
+    "stats": {
+      "tris": 8848,
+      "meshes": 41,
+      "bones": 30,
+      "height": 1.9999998615456946
+    },
+    "clipCount": 12
+  },
+  "consoleErrors": [],
+  "pageErrors": []
+}

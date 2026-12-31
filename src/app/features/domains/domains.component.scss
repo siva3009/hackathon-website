@@ -1,0 +1,34 @@
+.domains-section{position:relative;padding:1.75rem var(--gutter);background:var(--page-bg);border-top:1px solid var(--divider)}
+.domains-container{max-width:var(--container-max);margin-inline:auto;display:flex;flex-direction:column;gap:1.25rem}
+.domains-top-row,.domains-layout,.domains-grid{display:grid;gap:1rem}
+.domains-top-row{align-items:center}
+.domains-header{display:flex;flex-direction:column;max-width:720px;gap:.35rem}
+.domains-logo-anchor{display:none;position:relative;height:140px;width:190px;place-items:center;justify-self:center;border-radius:50%;background:radial-gradient(circle,#168bff10,transparent 65%)}
+.domains-title,.vault-note,.domain-card-desc{margin:0}
+.domains-subtitle{margin:0;font-size:var(--text-body);line-height:1.56;color:var(--text-body)}
+.domains-layout{align-items:start}
+.vault-stage{position:relative;display:flex;flex-direction:column;overflow:hidden}
+.vault-webgl-host{width:100%;height:240px;opacity:0;transition:opacity .32s}
+.vault-webgl-host--active{opacity:1}
+.vault-fallback{position:absolute;inset:0 0 auto;height:240px;display:grid;place-items:center}
+.vault-fallback svg{width:160px;height:160px}
+.vault-caption{display:flex;flex-direction:column;padding:.9rem 1.1rem 1.05rem;border-top:1px solid var(--divider);background:var(--surface);gap:.28rem}
+.vault-code{font-size:.74rem;font-weight:700;letter-spacing:.07em;color:var(--gold-text)}
+.vault-note{font-size:.88rem;line-height:1.48;color:var(--text-body)}
+.domains-grid{gap:.85rem;align-items:stretch}
+.domain-card{position:relative;display:flex;flex-direction:column;height:100%;padding:1.1rem 1.15rem;gap:.5rem;background:var(--card-bg);box-shadow:var(--shadow-sm);transition:transform .18s,border-color .18s}
+.domain-card:hover,.domain-card:focus-visible{transform:translateY(-3px);border-color:var(--brand-blue)}
+.domain-circuit-corner{position:absolute;top:0;right:24px;width:44px;height:8px;border-bottom:1px solid var(--divider);border-left:1px solid var(--divider)}
+.domain-circuit-corner::after{content:'';position:absolute;left:-3px;bottom:-3px;width:5px;height:5px;background:var(--brand-blue);border-radius:50%}
+.domain-card-top{display:flex;align-items:center;justify-content:space-between}
+.domain-id-wrap{display:inline-flex;align-items:baseline;gap:.45rem}
+.domain-number{font-size:1.12rem;font-weight:700;color:var(--gold-text)}
+.domain-code{font-size:.7rem;font-weight:700;letter-spacing:.06em;color:var(--text-secondary)}
+.domain-icon-frame{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;background:var(--monolith-bg);color:var(--brand-gold-light);border:1px solid var(--border-gold)}
+.domain-card-title{margin:.08rem 0 0;font-size:1.14rem;font-weight:700;color:var(--heading)}
+.domain-card-desc{font-size:.92rem;line-height:1.52;color:var(--text-body);flex:1}
+.domain-keywords{display:flex;flex-wrap:wrap;gap:.32rem;padding-top:.38rem;border-top:1px solid var(--divider)}
+.keyword-tag{padding:.18rem .46rem;font-size:.68rem;font-weight:600;letter-spacing:.02em;color:var(--heading);background:var(--surface-secondary);border:1px solid var(--border)}
+@media (min-width:640px){.domains-grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:768px){.domains-section{padding:2.25rem var(--gutter)}}
+@media (min-width:1024px){.domains-section{padding:2.85rem var(--gutter)}.domains-top-row{grid-template-columns:minmax(0,1fr) 210px}.domains-logo-anchor{display:grid}.domains-layout{grid-template-columns:minmax(310px,.76fr) minmax(0,1.24fr);gap:1.35rem;align-items:stretch}.vault-stage{position:sticky;top:calc(var(--nav-height) + 1rem)}.vault-webgl-host,.vault-fallback{height:285px}}

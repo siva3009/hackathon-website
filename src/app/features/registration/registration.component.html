@@ -1,0 +1,197 @@
+<section
+  id="registration"
+  class="registration-section section-shell-pad"
+  aria-labelledby="registration-heading"
+>
+  <div class="section-container-stack registration-container">
+    <div class="section-header-col">
+      <span class="section-eyebrow">DIRECT TEAM REGISTRATION · OPENS {{ eventState.config.registrationOpeningDateDisplay.toUpperCase() }}</span>
+      <h2 id="registration-heading" class="section-heading registration-title">
+        Assemble Your Team
+      </h2>
+      <p class="registration-lead">
+        Direct registration via Google Forms with official organizer-approved UPI QR payment.
+        Registration fees are charged per team—organizers confirm applicable fees and early bird
+        eligibility prior to payment.
+      </p>
+    </div>
+
+    <!-- Registration Status Banner -->
+    <div
+      class="reg-status-strip titanium-panel doomsday-clip-sm"
+      [attr.data-registration-state]="regStatus().lifecycleState"
+      data-testid="registration-status-banner"
+    >
+      <lucide-icon
+        [img]="regStatus().anyCategorySelectable ? qrIcon : lockIcon"
+        [size]="18"
+        aria-hidden="true"
+      />
+      <p>{{ regStatus().statusReason }}</p>
+    </div>
+
+    <!-- Two Registration Options -->
+    <div class="tier-grid">
+      <!-- Early Bird Tier -->
+      <article class="tier-card navy-monolith tier-card--early doomsday-clip-lg">
+        <div class="tier-top">
+          <span class="tier-kicker font-mono-tech">
+            FIRST {{ regConfig().earlyBirdLimitTeams }} QUALIFYING TEAMS
+          </span>
+          <lucide-icon [img]="ticketIcon" [size]="18" aria-hidden="true" />
+        </div>
+
+        <h3 class="tier-name font-heading">Early Bird Offer</h3>
+        <div class="tier-price-row">
+          <span class="tier-price font-numeric">₹{{ regConfig().earlyBirdFeeInr }}</span>
+          <span class="tier-per">PER TEAM</span>
+        </div>
+
+        <ul class="tier-features">
+          <li>
+            <lucide-icon [img]="checkIcon" [size]="15" aria-hidden="true" />
+            <span>First {{ regConfig().earlyBirdLimitTeams }} qualifying teams</span>
+          </li>
+          @for (item of regConfig().inclusionsSummary; track item) {
+            <li>
+              <lucide-icon [img]="checkIcon" [size]="15" aria-hidden="true" />
+              <span>{{ item }}</span>
+            </li>
+          }
+        </ul>
+
+        <button
+          type="button"
+          class="tier-action-btn royal-gold-btn"
+          [disabled]="!regStatus().earlyBirdSelectable"
+          [attr.aria-disabled]="!regStatus().earlyBirdSelectable"
+          data-testid="early-bird-cta"
+          (click)="openCategoryDialog('early_bird', $event)"
+        >
+          <span>{{ earlyBirdButtonLabel() }}</span>
+          @if (regStatus().earlyBirdSelectable) {
+            <lucide-icon [img]="arrowIcon" [size]="16" aria-hidden="true" />
+          }
+        </button>
+      </article>
+
+      <!-- Normal Registration Tier -->
+      <article class="tier-card titanium-panel tier-card--normal doomsday-clip-lg">
+        <div class="tier-top">
+          <span class="tier-kicker font-mono-tech">
+            FROM THE {{ normalTierStartTeam() }}TH TEAM ONWARDS
+          </span>
+          <lucide-icon [img]="ticketIcon" [size]="18" aria-hidden="true" />
+        </div>
+
+        <h3 class="tier-name font-heading">Normal Registration</h3>
+        <div class="tier-price-row">
+          <span class="tier-price font-numeric">₹{{ regConfig().regularFeeInr }}</span>
+          <span class="tier-per">PER TEAM</span>
+        </div>
+
+        <ul class="tier-features">
+          <li>
+            <lucide-icon [img]="checkIcon" [size]="15" aria-hidden="true" />
+            <span>From the {{ normalTierStartTeam() }}th team onwards</span>
+          </li>
+          @for (item of regConfig().inclusionsSummary; track item) {
+            <li>
+              <lucide-icon [img]="checkIcon" [size]="15" aria-hidden="true" />
+              <span>{{ item }}</span>
+            </li>
+          }
+        </ul>
+
+        <button
+          type="button"
+          class="tier-action-btn royal-gold-btn"
+          [disabled]="!regStatus().regularSelectable"
+          [attr.aria-disabled]="!regStatus().regularSelectable"
+          data-testid="regular-cta"
+          (click)="openCategoryDialog('regular', $event)"
+        >
+          <span>{{ regularButtonLabel() }}</span>
+          @if (regStatus().regularSelectable) {
+            <lucide-icon [img]="arrowIcon" [size]="16" aria-hidden="true" />
+          }
+        </button>
+      </article>
+    </div>
+
+    <!-- Compact Team Cost Estimator & Direct Registration Facts -->
+    <div class="calculator-and-facts">
+      <div class="cost-calculator titanium-panel doomsday-clip-md" aria-labelledby="calc-heading">
+        <div class="calc-header">
+          <div class="calc-title-group">
+            <lucide-icon [img]="calcIcon" [size]="17" aria-hidden="true" />
+            <h3 id="calc-heading" class="font-heading">Team Cost Estimator</h3>
+          </div>
+
+          <div class="size-toggle" role="group" aria-label="Select team size">
+            @for (size of teamSizeOptions; track size) {
+              <button
+                type="button"
+                class="size-btn font-mono-tech doomsday-clip-sm"
+                [class.size-btn--active]="selectedTeamSize() === size"
+                [attr.aria-pressed]="selectedTeamSize() === size"
+                (click)="selectTeamSize(size)"
+              >
+                {{ size }} PARTICIPANTS
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="calc-results" data-testid="cost-calculator-results">
+          <div class="calc-result-item">
+            <span class="calc-result-label">
+              EARLY BIRD · FIRST {{ regConfig().earlyBirdLimitTeams }} TEAMS (<span class="font-numeric">₹{{ regConfig().earlyBirdFeeInr }}</span>)
+            </span>
+            <strong class="font-numeric">{{ earlyBirdPerMember() }}</strong>
+          </div>
+          <div class="calc-result-item">
+            <span class="calc-result-label">NORMAL REGISTRATION (<span class="font-numeric">₹{{ regConfig().regularFeeInr }}</span>)</span>
+            <strong class="font-numeric">{{ regularPerMember() }}</strong>
+          </div>
+        </div>
+
+        <p class="calc-note">
+          Registration fees are charged <strong>per team</strong> (not per participant). Organizers
+          verify and confirm early bird eligibility before payment.
+        </p>
+      </div>
+
+      <aside class="workflow-facts titanium-panel doomsday-clip-md" aria-label="Registration workflow">
+        <div class="fact-item">
+          <lucide-icon [img]="formIcon" [size]="16" aria-hidden="true" />
+          <span><strong>Mode:</strong> {{ regConfig().modeLabel }}</span>
+        </div>
+        <div class="fact-item">
+          <lucide-icon [img]="qrIcon" [size]="16" aria-hidden="true" />
+          <span><strong>Payment:</strong> {{ regConfig().paymentModeLabel }}</span>
+        </div>
+        <div class="fact-item">
+          <lucide-icon [img]="usersIcon" [size]="16" aria-hidden="true" />
+          <span><strong>Team Size:</strong> {{ regConfig().teamSizeMin }}–{{ regConfig().teamSizeMax }} participants (same college)</span>
+        </div>
+        <div class="fact-item">
+          <lucide-icon [img]="kitIcon" [size]="16" aria-hidden="true" />
+          <span><strong>Included:</strong> Registration kit, lunch & participation e-certificate</span>
+        </div>
+        <div class="fact-item">
+          <lucide-icon [img]="clockIcon" [size]="16" aria-hidden="true" />
+          <span><strong>Opens:</strong> {{ eventState.config.registrationOpeningDateDisplay }}</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  @defer (when dialogOpen()) {
+    <app-registration-dialog
+      [isOpen]="dialogOpen()"
+      [category]="activeCategory()"
+      (closed)="closeDialog()"
+    />
+  }
+</section>

@@ -1,0 +1,186 @@
+{
+  "glb": "C:\\Users\\vasiharan\\Downloads\\PrinceiSolveHack_27\\doomsday-character\\models\\doomsday-character-high.glb",
+  "mesh_count": 41,
+  "clips": [
+    {
+      "clip": "Arms_Crossed",
+      "frames": [
+        0,
+        75
+      ],
+      "duration_sec": 2.5,
+      "max_bone_disp_m": 0.9068,
+      "most_active_bone": "Hand.L",
+      "arm_disp_m": 0.9068,
+      "leg_disp_m": 0.0,
+      "cloak_disp_m": 0.2046,
+      "pelvis_vertical_delta_m": 0.0,
+      "deforming": true
+    },
+    {
+      "clip": "Cloak_Idle",
+      "frames": [
+        0,
+        150
+      ],
+      "duration_sec": 5.0,
+      "max_bone_disp_m": 0.5849,
+      "most_active_bone": "Cloak_4.L",
+      "arm_disp_m": 0.0,
+      "leg_disp_m": 0.0,
+      "cloak_disp_m": 0.5849,
+      "pelvis_vertical_delta_m": 0.0,
+      "deforming": true
+    },
+    {
+      "clip": "Final_Pose",
+      "frames": [
+        0,
+        120
+      ],
+      "duration_sec": 4.0,
+      "max_bone_disp_m": 0.4417,
+      "most_active_bone": "Cloak_4.L",
+      "arm_disp_m": 0.012,
+      "leg_disp_m": 0.0,
+      "cloak_disp_m": 0.4417,
+      "pelvis_vertical_delta_m": 0.0,
+      "deforming": true
+    },
+    {
+      "clip": "Hand_Gesture",
+      "frames": [
+        0,
+        75
+      ],
+      "duration_sec": 2.5,
+      "max_bone_disp_m": 0.889,
+      "most_active_bone": "Hand.R",
+      "arm_disp_m": 0.889,
+      "leg_disp_m": 0.0,
+      "cloak_disp_m": 0.2545,
+      "pelvis_vertical_delta_m": 0.0,
+      "deforming": true
+    },
+    {
+      "clip": "Idle",
+      "frames": [
+        0,
+        150
+      ],
+      "duration_sec": 5.0,
+      "max_bone_disp_m": 0.2964,
+      "most_active_bone": "Cloak_4.L",
+      "arm_disp_m": 0.0283,
+      "leg_disp_m": 0.005,
+      "cloak_disp_m": 0.2964,
+      "pelvis_vertical_delta_m": 0.005,
+      "deforming": true
+    },
+    {
+      "clip": "Inspect_Technology",
+      "frames": [
+        0,
+        105
+      ],
+      "duration_sec": 3.5,
+      "max_bone_disp_m": 0.2976,
+      "most_active_bone": "Cloak_4.L",
+      "arm_disp_m": 0.0632,
+      "leg_disp_m": 0.0,
+      "cloak_disp_m": 0.2976,
+      "pelvis_vertical_delta_m": 0.0,
+      "deforming": true
+    },
+    {
+      "clip": "Presentation",
+      "frames": [
+        0,
+        105
+      ],
+      "duration_sec": 3.5,
+      "max_bone_disp_m": 0.6518,
+      "most_active_bone": "Hand.L",
+      "arm_disp_m": 0.6518,
+      "leg_disp_m": 0.0,
+      "cloak_disp_m": 0.4101,
+      "pelvis_vertical_delta_m": 0.0,
+      "deforming": true
+    },
+    {
+      "clip": "Stand_Up",
+      "frames": [
+        0,
+        90
+      ],
+      "duration_sec": 3.0,
+      "max_bone_disp_m": 0.9392,
+      "most_active_bone": "Cloak_4.L",
+      "arm_disp_m": 0.4461,
+      "leg_disp_m": 0.2866,
+      "cloak_disp_m": 0.9392,
+      "pelvis_vertical_delta_m": 0.3906,
+      "deforming": true
+    },
+    {
+      "clip": "Throne_Sit",
+      "frames": [
+        0,
+        90
+      ],
+      "duration_sec": 3.0,
+      "max_bone_disp_m": 0.9099,
+      "most_active_bone": "Cloak_4.L",
+      "arm_disp_m": 0.3836,
+      "leg_disp_m": 0.2867,
+      "cloak_disp_m": 0.9099,
+      "pelvis_vertical_delta_m": 0.3906,
+      "deforming": true
+    },
+    {
+      "clip": "Turn_Left",
+      "frames": [
+        0,
+        45
+      ],
+      "duration_sec": 1.5,
+      "max_bone_disp_m": 1.0364,
+      "most_active_bone": "Cloak_4.L",
+      "arm_disp_m": 0.3894,
+      "leg_disp_m": 0.1697,
+      "cloak_disp_m": 1.0364,
+      "pelvis_vertical_delta_m": 0.0,
+      "deforming": true
+    },
+    {
+      "clip": "Turn_Right",
+      "frames": [
+        0,
+        45
+      ],
+      "duration_sec": 1.5,
+      "max_bone_disp_m": 0.8723,
+      "most_active_bone": "Cloak_4.R",
+      "arm_disp_m": 0.3894,
+      "leg_disp_m": 0.1697,
+      "cloak_disp_m": 0.8723,
+      "pelvis_vertical_delta_m": 0.0,
+      "deforming": true
+    },
+    {
+      "clip": "Walk",
+      "frames": [
+        0,
+        36
+      ],
+      "duration_sec": 1.2,
+      "max_bone_disp_m": 0.5339,
+      "most_active_bone": "Toe.L",
+      "arm_disp_m": 0.2809,
+      "leg_disp_m": 0.4887,
+      "cloak_disp_m": 0.4814,
+      "pelvis_vertical_delta_m": 0.0201,
+      "deforming": true
+    }
+  ]
+}

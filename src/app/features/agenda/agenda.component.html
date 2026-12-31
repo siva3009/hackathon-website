@@ -1,0 +1,69 @@
+<section
+  #agendaSection
+  id="agenda"
+  class="agenda-section circuit-grid-bg"
+  aria-labelledby="agenda-heading"
+>
+  <div class="agenda-container">
+    <div class="agenda-layout">
+      <div class="agenda-intro">
+        <span class="section-eyebrow">{{ config.eventDateDisplay.toUpperCase() }} · OFFICIAL SCHEDULE</span>
+        <h2 id="agenda-heading" class="section-heading agenda-title">
+          Hackathon Agenda
+        </h2>
+        <p class="agenda-lead">
+          Reporting and check-in begin at <strong>{{ config.reportingTimeDisplay }}</strong> on
+          <strong>{{ config.eventDateDisplay }}</strong>, running chronologically through Judging &amp;
+          Results ending at <strong>8:00 PM IST</strong>.
+        </p>
+
+        <div class="agenda-summary navy-monolith doomsday-clip-md">
+          <div class="summary-stat">
+            <span>CHECK-IN</span>
+            <strong class="font-numeric">{{ config.reportingTimeDisplay }}</strong>
+          </div>
+          <div class="summary-stat">
+            <span>FORMAT</span>
+            <strong class="font-numeric">12 HOURS</strong>
+          </div>
+          <div class="summary-stat">
+            <span>RESULTS</span>
+            <strong class="font-numeric">8:00 PM IST</strong>
+          </div>
+        </div>
+
+        <p class="agenda-span-note titanium-panel doomsday-clip-sm">
+          Full on-campus participant schedule spans {{ config.scheduleSpanDisplay }} (12.5 hours
+          including morning check-in and breaks), while retaining the official 12-hour hackathon identity.
+        </p>
+      </div>
+
+      <ol class="agenda-timeline">
+        @for (slot of agenda; track slot.id) {
+          <li
+            data-agenda-row
+            class="agenda-row titanium-panel doomsday-clip-sm"
+            [class.agenda-row--hacking]="slot.phase === 'hacking'"
+            [class.agenda-row--judging]="slot.phase === 'judging'"
+          >
+            <div class="agenda-marker" aria-hidden="true">
+              <span class="marker-dot"></span>
+            </div>
+
+            <div class="agenda-time font-numeric">{{ slot.timeRange }}</div>
+
+            <div class="agenda-body">
+              <div class="agenda-title-row">
+                <span class="agenda-icon" aria-hidden="true">
+                  <lucide-icon [img]="getIcon(slot.id)" [size]="16" />
+                </span>
+                <h3 class="agenda-slot-title font-heading">{{ slot.title }}</h3>
+              </div>
+              <p class="agenda-slot-desc">{{ slot.description }}</p>
+            </div>
+          </li>
+        }
+      </ol>
+    </div>
+  </div>
+</section>
