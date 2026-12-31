@@ -2,14 +2,9 @@ import { expect, test } from '@playwright/test';
 
 interface Telemetry {
   progress: number;
-  aboutTargetProgress: number;
+  dissolveScrollPx: number;
   x: number;
-  y: number;
-  z: number;
-  rotX: number;
   rotY: number;
-  scale: number;
-  opacity: number;
   screenX: number;
   screenY: number;
 }
@@ -20,22 +15,17 @@ async function readJourneyTelemetry(page: import('@playwright/test').Page): Prom
       ?.dataset;
     return {
       progress: Number(ds?.['journeyProgress'] ?? NaN),
-      aboutTargetProgress: Number(ds?.['aboutTargetProgress'] ?? NaN),
+      dissolveScrollPx: Number(ds?.['dissolveScrollPx'] ?? NaN),
       x: Number(ds?.['logoX'] ?? NaN),
-      y: Number(ds?.['logoY'] ?? NaN),
-      z: Number(ds?.['logoZ'] ?? NaN),
-      rotX: Number(ds?.['logoRotX'] ?? NaN),
       rotY: Number(ds?.['logoRotY'] ?? NaN),
-      scale: Number(ds?.['logoScale'] ?? NaN),
-      opacity: Number(ds?.['logoOpacity'] ?? NaN),
       screenX: Number(ds?.['logoScreenX'] ?? NaN),
       screenY: Number(ds?.['logoScreenY'] ?? NaN),
     };
   });
 }
 
-test.describe("Prince iSolve Hack'27 — Scroll-Driven 3D Logo Choreography", () => {
-  test('drives persistent 3D metallic medallion through Hero -> Exit -> About -> Domains & reverses accurately, plus video demo', async ({
+test.describe("Prince iSolve Hack'27 — Scroll-Driven Logo Disintegration", () => {
+  test('dissolves the 3D medallion in the Hero on scroll & reassembles it on the way back, plus video demo', async ({
     browser,
   }) => {
     test.setTimeout(150_000);
@@ -55,118 +45,90 @@ test.describe("Prince iSolve Hack'27 — Scroll-Driven 3D Logo Choreography", ()
     await expect(page.locator('.preloader-overlay')).toHaveCount(0, { timeout: 10000 });
     await page.waitForTimeout(850);
 
-    // Compute exact ScrollTrigger span from live Domains section top
-    const scrollSpan = await page.evaluate(() => {
-      const domTop = document.querySelector('#domains')!.getBoundingClientRect().top + window.scrollY;
-      return Math.max(580, Math.round(domTop - window.innerHeight * 0.14));
-    });
+    // Share of non-transparent pixels in the square around the logo, read from the canvas itself
+    const logoCoverage = () =>
+      page.evaluate(
+        () =>
+          new Promise<number>((resolve) => {
+            requestAnimationFrame(() => {
+              const host = document.querySelector<HTMLElement>('[data-testid="logo-journey-canvas-host"]')!;
+              const canvas = host.querySelector('canvas')!;
+              // Resizing forces a synchronous render, so the drawing buffer is still readable
+              window.dispatchEvent(new Event('resize'));
+              const probe = document.createElement('canvas');
+              probe.width = probe.height = 120;
+              const ctx = probe.getContext('2d')!;
+              const k = canvas.width / canvas.clientWidth;
+              const size = Number(host.dataset['logoDiameterPx']) * 0.8;
+              const left = Number(host.dataset['logoScreenX']) - size / 2;
+              const top = Number(host.dataset['logoScreenY']) - size / 2;
+              ctx.drawImage(canvas, left * k, top * k, size * k, size * k, 0, 0, 120, 120);
+              const px = ctx.getImageData(0, 0, 120, 120).data;
+              let filled = 0;
+              for (let i = 3; i < px.length; i += 4) if (px[i] > 40) filled++;
+              resolve(filled / (px.length / 4));
+            });
+          })
+      );
 
-    // STAGE 01: Hero front-facing right-side centerpiece
+    // At rest: solid, front-facing centerpiece on the right of the Hero
     await expect(page.locator('[data-testid="logo-journey-canvas-host"] canvas')).toBeVisible();
     await expect(page.locator('canvas')).toHaveCount(1);
-    const stage1 = await readJourneyTelemetry(page);
-    expect(stage1.progress).toBeLessThan(0.05);
-    expect(stage1.x).toBeGreaterThan(1.0);
-    expect(Math.abs(stage1.rotY)).toBeLessThan(0.28);
-    expect(stage1.opacity).toBeCloseTo(1, 1);
+    const rest = await readJourneyTelemetry(page);
+    expect(rest.progress).toBeLessThan(0.05);
+    expect(rest.x).toBeGreaterThan(1.0);
+    expect(Math.abs(rest.rotY)).toBeLessThan(0.28);
+    expect(await logoCoverage()).toBeGreaterThan(0.98);
     await page.screenshot({ path: 'screenshots/logo-journey-hero.png', fullPage: false });
 
-    const pAbout = Number.isFinite(stage1.aboutTargetProgress) ? stage1.aboutTargetProgress : 0.52;
+    const scrollSpan = rest.dissolveScrollPx;
+    expect(scrollSpan).toBeGreaterThanOrEqual(320);
 
-    // Smooth incremental scroll through Hero Exit (Stage 02a)
-    for (const frac of [pAbout * 0.14, pAbout * 0.28, pAbout * 0.38]) {
+    // Halfway: partly dust, and still in its Hero column instead of travelling
+    for (const frac of [0.15, 0.3, 0.45]) {
       await page.evaluate((y) => window.scrollTo(0, y), Math.round(scrollSpan * frac));
       await page.waitForTimeout(160);
     }
-    await page.waitForTimeout(320);
+    await page.waitForTimeout(500);
+    const half = await readJourneyTelemetry(page);
+    expect(half.progress).toBeGreaterThan(0.35);
+    expect(half.progress).toBeLessThan(0.55);
+    expect(Math.abs(half.screenX - rest.screenX)).toBeLessThanOrEqual(5);
+    const halfCoverage = await logoCoverage();
+    expect(halfCoverage).toBeGreaterThan(0.1);
+    expect(halfCoverage).toBeLessThan(0.95);
+    await page.screenshot({ path: 'screenshots/logo-journey-dissolve.png', fullPage: false });
 
-    const stage2 = await readJourneyTelemetry(page);
-    expect(stage2.progress).toBeGreaterThan(0.12);
-    expect(stage2.progress).toBeLessThan(pAbout - 0.12);
-    expect(stage2.x).toBeLessThan(stage1.x - 0.45);
-    expect(stage2.rotY).toBeGreaterThan(0.45);
-    expect(stage2.rotX).toBeGreaterThan(0.12);
-    await page.screenshot({ path: 'screenshots/logo-journey-hero-exit.png', fullPage: false });
+    // Fully gone by the end of the dissolve distance
+    await page.evaluate((y) => window.scrollTo(0, y), scrollSpan + 20);
+    await page.waitForTimeout(700);
+    expect((await readJourneyTelemetry(page)).progress).toBeGreaterThanOrEqual(0.99);
+    expect(await logoCoverage()).toBeLessThan(0.01);
 
-    // Stage 02b center sweep gliding cleanly left
-    for (const frac of [pAbout * 0.56, pAbout * 0.72]) {
-      await page.evaluate((y) => window.scrollTo(0, y), Math.round(scrollSpan * frac));
-      await page.waitForTimeout(160);
-    }
-    await page.waitForTimeout(320);
-    const stageCenter = await readJourneyTelemetry(page);
-    expect(stageCenter.x).toBeLessThan(0.2);
-    await page.screenshot({ path: 'screenshots/logo-journey-center-transition.png', fullPage: false });
-
-    // Continue smooth scroll to settled About Section Left Stage (Stage 03)
-    for (const frac of [pAbout * 0.88, pAbout]) {
-      await page.evaluate((y) => window.scrollTo(0, y), Math.round(scrollSpan * frac));
-      await page.waitForTimeout(180);
-    }
-    await page.waitForTimeout(380);
-
-    const stage3 = await readJourneyTelemetry(page);
-    expect(Math.abs(stage3.progress - pAbout)).toBeLessThan(0.03);
-    expect(stage3.x).toBeLessThan(-1.0);
-    expect(stage3.rotY).toBeGreaterThan(0.22);
-    await expect(page.locator('#about img')).toHaveCount(0);
-
-    const aboutAnchorBox = await page.locator('[data-logo-anchor="about"]').boundingBox();
-    expect(aboutAnchorBox).not.toBeNull();
-    const anchorCenterX = aboutAnchorBox!.x + aboutAnchorBox!.width / 2;
-    const anchorCenterY = aboutAnchorBox!.y + aboutAnchorBox!.height / 2;
-    const alignmentErrorPx = Math.hypot(
-      stage3.screenX - anchorCenterX,
-      stage3.screenY - anchorCenterY
-    );
-    expect(alignmentErrorPx).toBeLessThanOrEqual(5);
+    // About: no logo, and the navigation stays clickable
+    await page.evaluate(() => document.querySelector('#about')!.scrollIntoView({ behavior: 'instant' }));
+    await page.waitForTimeout(400);
+    await expect(page.locator('#about img, #about canvas')).toHaveCount(0);
     await page.screenshot({ path: 'screenshots/logo-journey-about.png', fullPage: false });
-
-    // Verify unobstructed navigation
     const navHomeBox = await page.locator('.nav-link').first().boundingBox();
     expect(navHomeBox).not.toBeNull();
     const navHitTest = await page.evaluate(
-      ({ x, y }) => {
-        const el = document.elementFromPoint(x, y);
-        return el?.closest('header.site-header') !== null;
-      },
+      ({ x, y }) => document.elementFromPoint(x, y)?.closest('header.site-header') != null,
       { x: navHomeBox!.x + navHomeBox!.width / 2, y: navHomeBox!.y + navHomeBox!.height / 2 }
     );
     expect(navHitTest).toBe(true);
 
-    // Continue smooth diagonal sweep towards Domains Handover (Stage 04-05)
-    for (const frac of [Math.min(0.75, pAbout + 0.14), 0.84, 0.91]) {
-      await page.evaluate((y) => window.scrollTo(0, y), Math.round(scrollSpan * frac));
-      await page.waitForTimeout(180);
-    }
-    await page.waitForTimeout(340);
-
-    const stage4 = await readJourneyTelemetry(page);
-    expect(stage4.progress).toBeGreaterThan(0.84);
-    expect(stage4.x).toBeGreaterThan(stage3.x + 1.5);
-    expect(stage4.scale).toBeLessThan(stage1.scale);
-    expect(Math.abs(stage4.rotY)).toBeLessThan(0.32);
-    await page.screenshot({ path: 'screenshots/logo-journey-domain-transition.png', fullPage: false });
-
-    // Finish handover past Domains top & verify canvas fades out cleanly
-    await page.evaluate((y) => window.scrollTo(0, y), scrollSpan + 120);
-    await page.waitForTimeout(340);
-    const stage5End = await readJourneyTelemetry(page);
-    expect(stage5End.progress).toBeGreaterThanOrEqual(0.99);
-    expect(stage5End.opacity).toBeLessThanOrEqual(0.05);
-    expect(await page.locator('canvas').count()).toBeLessThanOrEqual(3);
-
     // Reverse scroll back up to Hero
-    for (const frac of [0.8, pAbout, pAbout * 0.56, pAbout * 0.25, 0]) {
+    for (const frac of [0.8, 0.5, 0.25, 0]) {
       await page.evaluate((y) => window.scrollTo(0, y), Math.round(scrollSpan * frac));
       await page.waitForTimeout(180);
     }
-    await page.waitForTimeout(340);
+    await page.waitForTimeout(600);
     const reversedHome = await readJourneyTelemetry(page);
     expect(reversedHome.progress).toBeLessThan(0.04);
     expect(reversedHome.x).toBeGreaterThan(1.0);
     expect(Math.abs(reversedHome.rotY)).toBeLessThan(0.28);
-    expect(reversedHome.opacity).toBeCloseTo(1, 1);
+    expect(await logoCoverage()).toBeGreaterThan(0.98);
 
     const video = page.video();
     await context.close();
@@ -204,7 +166,6 @@ test.describe("Prince iSolve Hack'27 — Scroll-Driven 3D Logo Choreography", ()
     await rmPage.goto('/', { waitUntil: 'networkidle' });
     await expect(rmPage.locator('[data-testid="logo-journey-canvas-host"] canvas')).toHaveCount(0);
     await expect(rmPage.locator('[data-testid="hero-fallback-core"] .hero-official-logo')).toBeVisible();
-    await expect(rmPage.locator('#about [data-testid="about-logo-anchor"]')).toHaveCount(0);
     await rmContext.close();
 
     const noGlContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });

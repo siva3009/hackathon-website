@@ -3,7 +3,6 @@
 .domains-top-row,.domains-layout,.domains-grid{display:grid;gap:1rem}
 .domains-top-row{align-items:center}
 .domains-header{display:flex;flex-direction:column;max-width:720px;gap:.35rem}
-.domains-logo-anchor{display:none;position:relative;height:140px;width:190px;place-items:center;justify-self:center;border-radius:50%;background:radial-gradient(circle,#168bff10,transparent 65%)}
 .domains-title,.vault-note,.domain-card-desc{margin:0}
 .domains-subtitle{margin:0;font-size:var(--text-body);line-height:1.56;color:var(--text-body)}
 .domains-layout{align-items:start}
@@ -31,4 +30,4 @@
 .keyword-tag{padding:.18rem .46rem;font-size:.68rem;font-weight:600;letter-spacing:.02em;color:var(--heading);background:var(--surface-secondary);border:1px solid var(--border)}
 @media (min-width:640px){.domains-grid{grid-template-columns:repeat(2,1fr)}}
 @media (min-width:768px){.domains-section{padding:2.25rem var(--gutter)}}
-@media (min-width:1024px){.domains-section{padding:2.85rem var(--gutter)}.domains-top-row{grid-template-columns:minmax(0,1fr) 210px}.domains-logo-anchor{display:grid}.domains-layout{grid-template-columns:minmax(310px,.76fr) minmax(0,1.24fr);gap:1.35rem;align-items:stretch}.vault-stage{position:sticky;top:calc(var(--nav-height) + 1rem)}.vault-webgl-host,.vault-fallback{height:285px}}
+@media (min-width:1024px){.domains-section{padding:2.85rem var(--gutter)}.domains-layout{grid-template-columns:minmax(310px,.76fr) minmax(0,1.24fr);gap:1.35rem;align-items:stretch}.vault-stage{position:sticky;top:calc(var(--nav-height) + 1rem)}.vault-webgl-host,.vault-fallback{height:285px}}

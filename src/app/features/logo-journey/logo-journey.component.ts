@@ -44,7 +44,7 @@ export class LogoJourneyComponent implements AfterViewInit, OnDestroy {
   private scrollTrigger: ScrollTrigger | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private orientationListener: (() => void) | null = null;
-  private scrollEndPx = 1280;
+  private dissolveScrollPx = 420;
   private destroyed = false;
 
   constructor() {
@@ -85,7 +85,7 @@ export class LogoJourneyComponent implements AfterViewInit, OnDestroy {
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(recalculate);
       this.resizeObserver.observe(band);
-      for (const selector of ['#hero', '#about', '#domains', '[data-logo-anchor="about"]']) {
+      for (const selector of ['#hero', '[data-logo-anchor="hero"]']) {
         const el = band.querySelector(selector);
         if (el) this.resizeObserver.observe(el);
       }
@@ -111,112 +111,40 @@ export class LogoJourneyComponent implements AfterViewInit, OnDestroy {
 
   private measureAnchors(): JourneyAnchorSnapshot {
     const band = this.bandRef.nativeElement;
-    const hostEl = this.webglHostRef.nativeElement;
-    const vw = typeof window !== 'undefined' ? window.innerWidth : 1440;
-    const vh = typeof window !== 'undefined' ? window.innerHeight : 900;
-    const scrollY = typeof window !== 'undefined' ? window.scrollY : 0;
-    const isCompact = vw < 1024;
+    const isCompact = window.innerWidth < 1024;
 
-    const headerEl = typeof document !== 'undefined' ? document.querySelector<HTMLElement>('header.site-header') : null;
-    const navOffset = headerEl ? Math.round(headerEl.getBoundingClientRect().height + 6) : 82;
+    // The stage scrolls with the page, so everything is measured relative to the band's top left
+    const bandRect = band.getBoundingClientRect();
+    const hostRect = this.webglHostRef.nativeElement.getBoundingClientRect();
+    const canvasRect: JourneyCanvasRect = {
+      left: 0,
+      top: 0,
+      width: hostRect.width || window.innerWidth,
+      height: hostRect.height || window.innerHeight,
+    };
 
-    const canvasEl = hostEl.querySelector<HTMLElement>('canvas') ?? hostEl;
-    const rawCanvasRect = canvasEl.getBoundingClientRect();
-    const useMeasuredCanvasRect =
-      rawCanvasRect.width > 100 &&
-      rawCanvasRect.height > 100 &&
-      rawCanvasRect.top >= -4 &&
-      rawCanvasRect.top <= navOffset;
-    const canvasRect: JourneyCanvasRect = useMeasuredCanvasRect
-      ? {
-          left: rawCanvasRect.left,
-          top: rawCanvasRect.top,
-          width: rawCanvasRect.width,
-          height: rawCanvasRect.height,
-        }
-      : { left: 0, top: 0, width: vw, height: vh };
-
-    const heroAnchor = band.querySelector<HTMLElement>('[data-logo-anchor="hero"]');
-    const aboutSection = band.querySelector<HTMLElement>('#about');
-    const aboutAnchor = band.querySelector<HTMLElement>('[data-logo-anchor="about"]');
-    const domainsAnchor = band.querySelector<HTMLElement>('[data-logo-anchor="domains"]');
-    const domainsSection = band.querySelector<HTMLElement>('#domains');
-
-    const bandDocTop = band.getBoundingClientRect().top + scrollY;
-    const domainsDocTop = domainsSection
-      ? domainsSection.getBoundingClientRect().top + scrollY
-      : bandDocTop + vh * 1.8;
-    this.scrollEndPx = Math.max(580, Math.round(domainsDocTop - bandDocTop - vh * 0.14));
-
-    const heroRect = heroAnchor?.getBoundingClientRect();
-    const heroDiameter = heroRect
+    const heroRect = band
+      .querySelector<HTMLElement>('[data-logo-anchor="hero"]')
+      ?.getBoundingClientRect();
+    const diameterPx = heroRect
       ? Math.max(168, Math.min(340, Math.min(heroRect.width, heroRect.height) * 0.94))
       : isCompact
         ? 200
         : 320;
-    const heroDocCenterY = heroRect ? heroRect.top + scrollY + heroRect.height / 2 : bandDocTop + vh * 0.48;
-    const heroXPx = heroRect ? heroRect.left + heroRect.width / 2 : isCompact ? vw * 0.5 : vw * 0.72;
-    const heroYPx = Math.max(navOffset + heroDiameter * 0.5 + 4, heroDocCenterY - bandDocTop);
+    const xPx = heroRect
+      ? heroRect.left - bandRect.left + heroRect.width / 2
+      : canvasRect.width * (isCompact ? 0.5 : 0.72);
+    const yPx = heroRect
+      ? heroRect.top - bandRect.top + heroRect.height / 2
+      : canvasRect.height * 0.48;
 
-    const aboutRect = aboutAnchor?.getBoundingClientRect();
-    const aboutDiameter = isCompact
-      ? Math.max(148, heroDiameter * 0.76)
-      : Math.max(210, Math.min(286, heroDiameter * 0.84));
-    const aboutSectionDocTop = aboutSection
-      ? aboutSection.getBoundingClientRect().top + scrollY
-      : bandDocTop + vh * 0.82;
-    const scrollMarginTop =
-      aboutSection && typeof getComputedStyle !== 'undefined'
-        ? parseFloat(getComputedStyle(aboutSection).scrollMarginTop || '88') || 88
-        : 88;
-    const aboutNavScrollY = Math.max(bandDocTop + 40, Math.round(aboutSectionDocTop - scrollMarginTop));
-    const aboutProgress = Math.max(
-      0.36,
-      Math.min(0.76, (aboutNavScrollY - bandDocTop) / this.scrollEndPx)
-    );
-    const aboutSettledScrollY = bandDocTop + aboutProgress * this.scrollEndPx;
-    const aboutDocCenterY =
-      aboutRect && aboutRect.height > 20
-        ? aboutRect.top + scrollY + aboutRect.height / 2
-        : aboutSectionDocTop + 190;
-    const aboutXPx =
-      aboutRect && aboutRect.width > 40 && !isCompact
-        ? aboutRect.left + aboutRect.width / 2
-        : vw * 0.5;
-    const aboutYPx =
-      aboutRect && aboutRect.height > 20
-        ? aboutDocCenterY - aboutSettledScrollY
-        : vh * 0.4;
-
-    const domRect = domainsAnchor?.getBoundingClientRect();
-    const domainsDiameter = isCompact
-      ? Math.max(120, heroDiameter * 0.62)
-      : Math.max(160, Math.min(210, heroDiameter * 0.62));
-    const domainsDocCenterY = domRect
-      ? domRect.top + scrollY + domRect.height / 2
-      : domainsDocTop + 130;
-    const domainsScrollY = bandDocTop + 0.91 * this.scrollEndPx;
-    const domainsXPx =
-      domRect && domRect.width > 40 && !isCompact
-        ? domRect.left + domRect.width / 2
-        : isCompact
-          ? vw * 0.5
-          : vw * 0.74;
-    const domainsYPx = isCompact
-      ? Math.max(navOffset + domainsDiameter * 0.5 + 8, vh * 0.24)
-      : Math.max(
-          navOffset + domainsDiameter * 0.5 + 6,
-          Math.min(vh - domainsDiameter * 0.5 - 12, domainsDocCenterY - domainsScrollY)
-        );
+    // Finish while the last grains are still on screen
+    this.dissolveScrollPx = Math.round(Math.max(320, yPx * 1.25));
 
     return {
-      hero: { xPx: heroXPx, yPx: heroYPx, diameterPx: heroDiameter },
-      about: { xPx: aboutXPx, yPx: aboutYPx, diameterPx: aboutDiameter },
-      domains: { xPx: domainsXPx, yPx: domainsYPx, diameterPx: domainsDiameter },
-      aboutProgress,
+      hero: { xPx, yPx, diameterPx },
+      dissolveScrollPx: this.dissolveScrollPx,
       canvasRect,
-      viewportWidth: vw,
-      viewportHeight: vh,
       isCompact,
     };
   }
@@ -285,23 +213,28 @@ export class LogoJourneyComponent implements AfterViewInit, OnDestroy {
     this.scrollTrigger = ScrollTrigger.create({
       trigger: band,
       start: 'top top',
-      end: () => `+=${this.scrollEndPx}`,
+      end: () => `+=${this.dissolveScrollPx}`,
       scrub: 0.35,
       invalidateOnRefresh: true,
       onRefresh: () => {
         this.sceneController?.updateAnchors(this.measureAnchors());
       },
-      onUpdate: (self) => {
-        this.sceneController?.setScrollProgress(self.progress);
-      },
+      onUpdate: (self) => this.applyProgress(self.progress),
     });
 
     // Apply immediate progress in case user loaded via anchor hash
-    this.sceneController?.setScrollProgress(this.scrollTrigger.progress);
+    this.applyProgress(this.scrollTrigger.progress);
     gsap.ticker.lagSmoothing(500, 33);
   }
 
+  private applyProgress(progress: number): void {
+    this.sceneController?.setScrollProgress(progress);
+    // Lets the glow behind the logo fade out together with it
+    this.bandRef.nativeElement.style.setProperty('--logo-dissolve', progress.toFixed(3));
+  }
+
   private teardown3d(): void {
+    this.bandRef.nativeElement.style.removeProperty('--logo-dissolve');
     this.scrollTrigger?.kill();
     this.scrollTrigger = null;
     this.sceneController?.dispose();

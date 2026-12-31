@@ -20,7 +20,6 @@ import {
 } from 'lucide-angular';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { EVENT_CONFIG } from '../../core/config/event.config';
-import { LogoJourneyService } from '../../core/services/logo-journey.service';
 import { ReducedMotionService } from '../../core/services/reduced-motion.service';
 import { ThemeService } from '../../core/services/theme.service';
 import {
@@ -41,7 +40,6 @@ export class DomainsComponent implements AfterViewInit, OnDestroy {
   private readonly ngZone = inject(NgZone);
   private readonly reducedMotion = inject(ReducedMotionService);
   private readonly themeService = inject(ThemeService);
-  readonly journeyService = inject(LogoJourneyService);
 
   constructor() {
     effect(() => {

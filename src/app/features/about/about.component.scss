@@ -2,7 +2,6 @@
 .about-container{max-width:var(--container-max);margin-inline:auto}
 .about-asymmetric{display:grid;gap:1.25rem;align-items:start}
 .about-stage-column{display:contents}
-.about-logo-anchor{order:1;position:relative;height:164px;width:100%;border-radius:50%;background:radial-gradient(circle,#168bff12,#d4af370d 45%,transparent 68%)}
 .about-editorial{order:2;display:flex;flex-direction:column;gap:.8rem}
 .about-metrics-trio{order:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
 .about-display{margin:0;font-size:var(--text-section);font-weight:700;line-height:1.08;color:var(--heading)}
@@ -24,5 +23,5 @@
 .metric-tile strong{display:block;font-size:1.45rem;font-weight:700;line-height:1.05;color:var(--heading)}
 .metric-tile span{font-size:.82rem;color:var(--text-secondary)}
 .metric-tile--wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:.75rem}
-@media (min-width:768px){.about-section{padding:2.25rem var(--gutter)}.about-logo-anchor{height:215px}}
-@media (min-width:1024px){.about-section{padding:2.85rem var(--gutter)}.about-asymmetric--with-3d{grid-template-columns:minmax(300px,.43fr) minmax(0,.57fr);gap:2rem;align-items:start}.about-stage-column{display:flex;flex-direction:column;gap:1rem;order:1}.about-editorial{order:2}.about-logo-anchor,.about-metrics-trio{order:0}.about-logo-anchor{height:275px}}
+@media (min-width:768px){.about-section{padding:2.25rem var(--gutter)}}
+@media (min-width:1024px){.about-section{padding:2.85rem var(--gutter)}.about-asymmetric--with-3d{grid-template-columns:minmax(300px,.43fr) minmax(0,.57fr);gap:2rem;align-items:stretch}.about-stage-column{display:grid;order:1}.about-editorial{order:2}.about-metrics-trio{order:0}.about-stage-column .about-metrics-trio{grid-template-columns:1fr;grid-auto-rows:1fr;gap:1rem}.about-stage-column .metric-tile{padding:1.25rem 1.5rem;justify-content:center;gap:.35rem}.about-stage-column .metric-tile--wide{flex-direction:column;align-items:flex-start}.about-stage-column .metric-tile strong{font-size:2.4rem}}

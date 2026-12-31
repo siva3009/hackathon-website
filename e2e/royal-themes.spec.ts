@@ -162,7 +162,7 @@ test.describe('Royal Doomsday Dual Theme, Golden Offer & Countdown Verification'
     await page.waitForTimeout(550);
     expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('dark');
 
-    // 5. About settled pose alignment in Dark mode + screenshot
+    // 5. Logo fully dissolved at About in Dark mode + screenshot
     await page.evaluate(() => {
       const about = document.querySelector('#about') as HTMLElement | null;
       if (!about) return;
@@ -170,32 +170,20 @@ test.describe('Royal Doomsday Dual Theme, Golden Offer & Countdown Verification'
       window.scrollTo({ top: Math.max(0, Math.round(about.getBoundingClientRect().top + window.scrollY - sm)), behavior: 'instant' });
     });
     await page.waitForTimeout(750);
-    const measureAbout = () =>
-      page.evaluate(() => {
-        const host = document.querySelector('[data-testid="logo-journey-canvas-host"]') as HTMLElement | null;
-        const anchor = document.querySelector('[data-logo-anchor="about"]') as HTMLElement | null;
-        if (!host || !anchor) return { errorPx: 999, progress: 0 };
-        const ds = host.dataset;
-        const hRect = host.getBoundingClientRect();
-        const aRect = anchor.getBoundingClientRect();
-        const screenX = hRect.left + Number(ds['logoScreenX'] ?? 0);
-        const screenY = hRect.top + Number(ds['logoScreenY'] ?? 0);
-        return {
-          errorPx: Math.hypot(screenX - (aRect.left + aRect.width / 2), screenY - (aRect.top + aRect.height / 2)),
-          progress: Number(ds['journeyProgress'] ?? 0),
-        };
-      });
-    const aboutDarkAudit = await measureAbout();
-    expect(aboutDarkAudit.errorPx).toBeLessThanOrEqual(5);
+    const logoProgress = () =>
+      page.evaluate(() =>
+        Number(
+          document.querySelector<HTMLElement>('[data-testid="logo-journey-canvas-host"]')?.dataset['journeyProgress'] ?? 0
+        )
+      );
+    expect(await logoProgress()).toBeGreaterThanOrEqual(0.99);
     await page.screenshot({ path: 'screenshots/royal-dark-about.png', fullPage: false });
 
-    // Toggle Light -> verify logo stage & alignment preserved on About -> toggle back to Dark
+    // Toggle Light -> verify the logo stays dissolved on About -> toggle back to Dark
     await toggleBtn.click();
     await page.waitForTimeout(350);
     expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('light');
-    const aboutLightAudit = await measureAbout();
-    expect(aboutLightAudit.errorPx).toBeLessThanOrEqual(5);
-    expect(Math.abs(aboutLightAudit.progress - aboutDarkAudit.progress)).toBeLessThan(0.02);
+    expect(await logoProgress()).toBeGreaterThanOrEqual(0.99);
 
     await toggleBtn.click();
     await page.waitForTimeout(350);

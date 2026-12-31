@@ -1,8 +1,8 @@
 <div #journeyBand class="logo-journey-band">
-  <!-- Single Bounded Sticky Canvas covering Hero -> About -> Domains Start ONLY -->
+  <!-- Single canvas over the hero; it scrolls with the page while the logo dissolves -->
   <div
-    class="logo-journey-sticky"
-    [class.logo-journey-sticky--active]="journeyService.emblem3dActive()"
+    class="logo-journey-stage"
+    [class.logo-journey-stage--active]="journeyService.emblem3dActive()"
     aria-hidden="true"
   >
     <div

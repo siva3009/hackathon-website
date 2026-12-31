@@ -9,16 +9,9 @@
       class="about-asymmetric"
       [class.about-asymmetric--with-3d]="journeyService.emblem3dActive()"
     >
-      <!-- Reserved Left Medallion Stage Anchor & Compact Statistics (desktop/tablet) -->
+      <!-- Compact Statistics (desktop/tablet) -->
       @if (journeyService.emblem3dActive()) {
         <div class="about-stage-column">
-          <div
-            class="about-logo-anchor"
-            data-logo-anchor="about"
-            data-testid="about-logo-anchor"
-            aria-hidden="true"
-          ></div>
-
           <div class="about-metrics-trio" data-reveal>
             <div class="metric-tile titanium-panel doomsday-clip-sm">
               <lucide-icon [img]="cpuIcon" [size]="17" aria-hidden="true" />
@@ -41,7 +34,7 @@
         </div>
       }
 
-      <!-- Main Right Editorial & Organizers Column (opposite left-docked 3D medallion) -->
+      <!-- Main Right Editorial & Organizers Column  -->
       <div class="about-editorial" data-reveal>
         <span class="section-eyebrow">ABOUT THE HACKATHON</span>
         <h2 id="about-heading" class="about-display font-heading">

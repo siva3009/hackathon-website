@@ -1,40 +1,15 @@
 import { expect, test } from '@playwright/test';
 
-async function getAlignmentAudit(page: import('@playwright/test').Page) {
-  return page.evaluate(() => {
-    const host = document.querySelector('[data-testid="logo-journey-canvas-host"]') as HTMLElement | null;
-    const anchor = document.querySelector('[data-logo-anchor="about"]') as HTMLElement | null;
-    const editorial = document.querySelector('.about-editorial') as HTMLElement | null;
-    const ds = host?.dataset;
-    if (!anchor || !ds) return null;
-    const ar = anchor.getBoundingClientRect();
-    const er = editorial?.getBoundingClientRect();
-    const anchorCx = ar.left + ar.width / 2;
-    const anchorCy = ar.top + ar.height / 2;
-    const screenX = Number(ds['logoScreenX'] ?? NaN);
-    const screenY = Number(ds['logoScreenY'] ?? NaN);
-    const diameterPx = Number(ds['logoDiameterPx'] ?? NaN);
-    const errorPx = Math.hypot(screenX - anchorCx, screenY - anchorCy);
-    const overlapsEditorial = er
-      ? screenX + diameterPx * 0.45 > er.left && screenY + diameterPx * 0.45 > er.top
-      : false;
-    return {
-      progress: Number(ds['journeyProgress'] ?? NaN),
-      targetProgress: Number(ds['aboutTargetProgress'] ?? NaN),
-      anchorCx,
-      anchorCy,
-      anchorRect: { left: ar.left, top: ar.top, width: ar.width, height: ar.height },
-      screenX,
-      screenY,
-      diameterPx,
-      errorPx,
-      overlapsEditorial,
-    };
-  });
+async function getLogoProgress(page: import('@playwright/test').Page): Promise<number> {
+  return page.evaluate(() =>
+    Number(
+      document.querySelector<HTMLElement>('[data-testid="logo-journey-canvas-host"]')?.dataset['journeyProgress'] ?? NaN
+    )
+  );
 }
 
-test.describe("Prince iSolve Hack'27 — UI/UX Refinement, Fonts & Exact About 3D Alignment", () => {
-  test('verifies Hero Early Bird offer, unified fonts, <=5px About 3D alignment, screenshots & scroll demo video at 1440x900', async ({
+test.describe("Prince iSolve Hack'27 — UI/UX Refinement, Fonts & Logo Disintegration", () => {
+  test('verifies Hero Early Bird offer, unified fonts, logo gone at About, screenshots & scroll demo video at 1440x900', async ({
     browser,
   }) => {
     test.setTimeout(120_000);
@@ -133,10 +108,7 @@ test.describe("Prince iSolve Hack'27 — UI/UX Refinement, Fonts & Exact About 3
     }
     await page.waitForTimeout(420);
 
-    const settledAudit = await getAlignmentAudit(page);
-    expect(settledAudit).not.toBeNull();
-    expect(settledAudit!.errorPx).toBeLessThanOrEqual(5);
-    expect(settledAudit!.overlapsEditorial).toBe(false);
+    expect(await getLogoProgress(page)).toBeGreaterThanOrEqual(0.99);
     await page.screenshot({ path: 'screenshots/refinement-logo-settled-about.png', fullPage: false });
     await page.screenshot({ path: 'screenshots/refinement-desktop-about.png', fullPage: false });
 
@@ -145,9 +117,10 @@ test.describe("Prince iSolve Hack'27 — UI/UX Refinement, Fonts & Exact About 3
       await page.evaluate((y) => window.scrollTo(0, y), Math.round(targetAboutY * frac));
       await page.waitForTimeout(190);
     }
-    await page.waitForTimeout(350);
+    await page.waitForTimeout(600);
+    expect(await getLogoProgress(page)).toBeLessThan(0.04);
 
-    // Test direct navbar anchor click to #about & verify exact <= 5px alignment once smooth scroll settles
+    // Test direct navbar anchor click to #about & verify the logo has fully dissolved
     await page.locator('header .desktop-nav a[href="#about"]').click();
     await page.waitForFunction(() => {
       const about = document.querySelector('#about');
@@ -156,10 +129,8 @@ test.describe("Prince iSolve Hack'27 — UI/UX Refinement, Fonts & Exact About 3
       const expectedY = about.getBoundingClientRect().top + window.scrollY - sm;
       return Math.abs(window.scrollY - expectedY) <= 4;
     });
-    await page.waitForTimeout(260);
-    const directNavAudit = await getAlignmentAudit(page);
-    expect(directNavAudit).not.toBeNull();
-    expect(directNavAudit!.errorPx).toBeLessThanOrEqual(5);
+    await page.waitForTimeout(600);
+    expect(await getLogoProgress(page)).toBeGreaterThanOrEqual(0.99);
 
     // Desktop fullpage screenshot
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
@@ -190,7 +161,7 @@ test.describe("Prince iSolve Hack'27 — UI/UX Refinement, Fonts & Exact About 3
   test('verifies multi-resolution desktop (1920x1080), laptop (1366x768), tablet (768x1024), and mobile (390x844)', async ({
     page,
   }) => {
-    // 1920x1080 Desktop + About alignment check
+    // 1920x1080 Desktop + logo gone at About
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('.preloader-overlay')).toHaveCount(0, { timeout: 10000 });
@@ -204,9 +175,8 @@ test.describe("Prince iSolve Hack'27 — UI/UX Refinement, Fonts & Exact About 3
       const expectedY = about.getBoundingClientRect().top + window.scrollY - sm;
       return Math.abs(window.scrollY - expectedY) <= 4;
     });
-    await page.waitForTimeout(260);
-    const audit1920 = await getAlignmentAudit(page);
-    expect(audit1920!.errorPx).toBeLessThanOrEqual(5);
+    await page.waitForTimeout(600);
+    expect(await getLogoProgress(page)).toBeGreaterThanOrEqual(0.99);
     await page.screenshot({ path: 'screenshots/refinement-desktop-1920.png', fullPage: false });
 
     // 1366x768 Laptop above-the-fold Hero offer + CTA check

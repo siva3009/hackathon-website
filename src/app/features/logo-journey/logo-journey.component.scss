@@ -2,13 +2,11 @@
   position: relative;
 }
 
-.logo-journey-sticky {
-  position: sticky;
-  top: 0;
+.logo-journey-stage {
+  position: absolute;
+  inset: 0 0 auto;
   height: 100vh;
   height: 100svh;
-  width: 100%;
-  margin-bottom: -100svh;
   z-index: 5;
   pointer-events: none;
   opacity: 0;
