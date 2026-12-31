@@ -44,7 +44,8 @@ export class LogoJourneyComponent implements AfterViewInit, OnDestroy {
   private scrollTrigger: ScrollTrigger | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private orientationListener: (() => void) | null = null;
-  private travelScrollPx = 420;
+  private travelScrollPx = 1200;
+  private aboutProgress = 0.45;
   private destroyed = false;
 
   constructor() {
@@ -85,7 +86,7 @@ export class LogoJourneyComponent implements AfterViewInit, OnDestroy {
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(recalculate);
       this.resizeObserver.observe(band);
-      for (const selector of ['#hero', '#about', '[data-logo-anchor="hero"]']) {
+      for (const selector of ['#hero', '#about', '#domains', '[data-logo-anchor="hero"]']) {
         const el = band.querySelector(selector);
         if (el) this.resizeObserver.observe(el);
       }
@@ -138,27 +139,53 @@ export class LogoJourneyComponent implements AfterViewInit, OnDestroy {
       ? heroRect.top - bandRect.top + heroRect.height / 2
       : canvasRect.height * 0.48;
 
-    // Arrive, fully dissolved, just before About settles under the navigation
-    const about = band.querySelector<HTMLElement>('#about');
-    const aboutTop = about ? about.getBoundingClientRect().top - bandRect.top : canvasRect.height;
-    const aboutMargin = about ? parseFloat(getComputedStyle(about).scrollMarginTop) || 88 : 88;
-    this.travelScrollPx = Math.round(
-      Math.max(360, Math.min(aboutTop - aboutMargin - 8, canvasRect.height))
-    );
+    // About and Problem Domains are met where their own navigation links would settle them
+    const settledAt = (selector: string, fallback: number): number => {
+      const section = band.querySelector<HTMLElement>(selector);
+      if (!section) return fallback;
+      const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 88;
+      return section.getBoundingClientRect().top - bandRect.top - margin;
+    };
+    const aboutScroll = settledAt('#about', canvasRect.height * 0.8);
+    const domainsScroll = settledAt('#domains', canvasRect.height * 1.7);
+    this.travelScrollPx = Math.round(Math.max(600, domainsScroll - 8));
+    this.aboutProgress = Math.max(0.2, Math.min(0.75, aboutScroll / this.travelScrollPx));
+
+    // Left turn over the empty right part of the stat tiles, clear of the numbers and the About text
     const statsRect = isCompact
       ? undefined
       : band.querySelector<HTMLElement>('.about-stage-column')?.getBoundingClientRect();
-    const aboutTarget = {
+    const aboutDiameter = statsRect
+      ? Math.min(diameterPx * 0.8, statsRect.width * 0.5)
+      : diameterPx * 0.6;
+    const about = {
       xPx: statsRect
-        ? statsRect.left - bandRect.left + statsRect.width / 2
-        : canvasRect.width * (isCompact ? 0.5 : 0.24),
-      yPx: canvasRect.height * (isCompact ? 0.42 : 0.46),
-      diameterPx: diameterPx * 0.82,
+        ? statsRect.right - bandRect.left - aboutDiameter * 0.5 - 24
+        : canvasRect.width * 0.24,
+      yPx: canvasRect.height * (isCompact ? 0.4 : 0.5),
+      diameterPx: aboutDiameter,
+    };
+
+    // Last dust settles in the free space to the right of the Problem Domains heading
+    const domainsRow = isCompact
+      ? undefined
+      : band.querySelector<HTMLElement>('.domains-top-row')?.getBoundingClientRect();
+    const domainsDiameter = diameterPx * (isCompact ? 0.5 : 0.6);
+    const domains = {
+      xPx: domainsRow
+        ? domainsRow.right - bandRect.left - domainsDiameter * 0.75
+        : canvasRect.width * 0.74,
+      yPx: domainsRow
+        ? domainsRow.top - bandRect.top + domainsRow.height / 2 - this.travelScrollPx
+        : canvasRect.height * 0.36,
+      diameterPx: domainsDiameter,
     };
 
     return {
       hero: { xPx, yPx, diameterPx },
-      about: aboutTarget,
+      about,
+      domains,
+      aboutProgress: this.aboutProgress,
       travelScrollPx: this.travelScrollPx,
       canvasRect,
       isCompact,
@@ -248,7 +275,7 @@ export class LogoJourneyComponent implements AfterViewInit, OnDestroy {
     // Lets the glow in the hero fade out as the logo leaves it
     this.bandRef.nativeElement.style.setProperty(
       '--logo-dissolve',
-      Math.min(1, progress * 2.5).toFixed(3)
+      Math.min(1, (progress / this.aboutProgress) * 2).toFixed(3)
     );
   }
 

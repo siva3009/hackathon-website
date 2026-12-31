@@ -8,8 +8,21 @@ async function getLogoProgress(page: import('@playwright/test').Page): Promise<n
   );
 }
 
+/** Where the logo rests at its left bend, and its distance to the About text next to it. */
+async function getLogoAtAbout(page: import('@playwright/test').Page) {
+  return page.evaluate(() => {
+    const ds = document.querySelector<HTMLElement>('[data-testid="logo-journey-canvas-host"]')!.dataset;
+    const text = document.querySelector('.about-editorial')!.getBoundingClientRect();
+    return {
+      progress: Number(ds['journeyProgress']),
+      aboutProgress: Number(ds['aboutProgress']),
+      gapToTextPx: text.left - (Number(ds['logoScreenX']) + Number(ds['logoDiameterPx']) / 2),
+    };
+  });
+}
+
 test.describe("Prince iSolve Hack'27 — UI/UX Refinement, Fonts & Logo Disintegration", () => {
-  test('verifies Hero Early Bird offer, unified fonts, logo gone at About, screenshots & scroll demo video at 1440x900', async ({
+  test('verifies Hero Early Bird offer, unified fonts, logo clear of the About text, screenshots & scroll demo video at 1440x900', async ({
     browser,
   }) => {
     test.setTimeout(120_000);
@@ -108,7 +121,9 @@ test.describe("Prince iSolve Hack'27 — UI/UX Refinement, Fonts & Logo Disinteg
     }
     await page.waitForTimeout(420);
 
-    expect(await getLogoProgress(page)).toBeGreaterThanOrEqual(0.99);
+    const settled = await getLogoAtAbout(page);
+    expect(Math.abs(settled.progress - settled.aboutProgress)).toBeLessThan(0.05);
+    expect(settled.gapToTextPx).toBeGreaterThanOrEqual(0);
     await page.screenshot({ path: 'screenshots/refinement-logo-settled-about.png', fullPage: false });
     await page.screenshot({ path: 'screenshots/refinement-desktop-about.png', fullPage: false });
 
@@ -120,7 +135,7 @@ test.describe("Prince iSolve Hack'27 — UI/UX Refinement, Fonts & Logo Disinteg
     await page.waitForTimeout(600);
     expect(await getLogoProgress(page)).toBeLessThan(0.04);
 
-    // Test direct navbar anchor click to #about & verify the logo has fully dissolved
+    // Test direct navbar anchor click to #about & verify the logo rests beside the text
     await page.locator('header .desktop-nav a[href="#about"]').click();
     await page.waitForFunction(() => {
       const about = document.querySelector('#about');
@@ -130,7 +145,9 @@ test.describe("Prince iSolve Hack'27 — UI/UX Refinement, Fonts & Logo Disinteg
       return Math.abs(window.scrollY - expectedY) <= 4;
     });
     await page.waitForTimeout(600);
-    expect(await getLogoProgress(page)).toBeGreaterThanOrEqual(0.99);
+    const directNav = await getLogoAtAbout(page);
+    expect(Math.abs(directNav.progress - directNav.aboutProgress)).toBeLessThan(0.05);
+    expect(directNav.gapToTextPx).toBeGreaterThanOrEqual(0);
 
     // Desktop fullpage screenshot
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
@@ -161,7 +178,7 @@ test.describe("Prince iSolve Hack'27 — UI/UX Refinement, Fonts & Logo Disinteg
   test('verifies multi-resolution desktop (1920x1080), laptop (1366x768), tablet (768x1024), and mobile (390x844)', async ({
     page,
   }) => {
-    // 1920x1080 Desktop + logo gone at About
+    // 1920x1080 Desktop + logo clear of the About text
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('.preloader-overlay')).toHaveCount(0, { timeout: 10000 });
@@ -176,7 +193,9 @@ test.describe("Prince iSolve Hack'27 — UI/UX Refinement, Fonts & Logo Disinteg
       return Math.abs(window.scrollY - expectedY) <= 4;
     });
     await page.waitForTimeout(600);
-    expect(await getLogoProgress(page)).toBeGreaterThanOrEqual(0.99);
+    const at1920 = await getLogoAtAbout(page);
+    expect(Math.abs(at1920.progress - at1920.aboutProgress)).toBeLessThan(0.05);
+    expect(at1920.gapToTextPx).toBeGreaterThanOrEqual(0);
     await page.screenshot({ path: 'screenshots/refinement-desktop-1920.png', fullPage: false });
 
     // 1366x768 Laptop above-the-fold Hero offer + CTA check

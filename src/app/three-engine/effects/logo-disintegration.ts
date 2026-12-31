@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 
+/** Number of points that describe the path the logo has travelled. */
+export const TRAIL_SAMPLES = 33;
 /** Outer radius of the medallion (bezel included) in medallion-local units. */
 const EDGE_RADIUS = 1.72;
 /** Radius of the artwork face; anything beyond it is gold bezel. */
@@ -7,7 +9,7 @@ const ART_RADIUS = 1.62;
 
 /**
  * Shared GLSL: returns the dissolve progress (0..1) at which a point of the medallion breaks away.
- * The front starts at the upper right edge and works towards the lower left, with noise so that
+ * The front starts at the top, slightly to the right, and works towards the bottom, with noise so that
  * the edge crumbles instead of wiping. The solid mesh and the dust both use it, so a grain
  * always appears exactly where the metal just vanished.
  */
@@ -28,7 +30,7 @@ const BREAKAWAY_GLSL = /* glsl */ `
     );
   }
   float breakawayAt(vec2 p) {
-    float along = dot(p, vec2(0.8, 0.6)) / ${EDGE_RADIUS.toFixed(2)};
+    float along = dot(p, vec2(0.6, 0.8)) / ${EDGE_RADIUS.toFixed(2)};
     float sweep = 0.5 - 0.5 * along;
     float crumble = dustNoise(p * 3.2 + 7.0) * 0.55 + dustNoise(p * 11.0 + 31.0) * 0.3 + dustNoise(p * 34.0) * 0.15;
     return 0.03 + sweep * 0.4 + crumble * 0.24;
@@ -40,24 +42,34 @@ const DUST_VERTEX = /* glsl */ `
   attribute vec4 seed;
   uniform float uProgress;
   uniform float uPointPx;
-  uniform vec2 uTrail;
+  uniform vec2 uTrail[${TRAIL_SAMPLES}];
+  uniform float uUnitPx;
   varying vec3 vColor;
   varying float vAlpha;
   ${BREAKAWAY_GLSL}
+  // Where the logo was (px, y down) when it had dissolved this far
+  vec2 trailAt(float d) {
+    float f = clamp(d, 0.0, 1.0) * ${(TRAIL_SAMPLES - 1).toFixed(1)};
+    int i = min(int(f), ${TRAIL_SAMPLES - 2});
+    return mix(uTrail[i], uTrail[i + 1], f - float(i));
+  }
   void main() {
     float born = breakawayAt(position.xy);
     float life = clamp((uProgress - born) / (0.24 + seed.x * 0.09), 0.0, 1.0);
 
-    // Slow lift-off, then the stream pulls each grain up and to the right
+    vec2 birthplace = trailAt(born);
+    // Grains blow away behind the logo, whichever way it was heading, and always upwards
+    float wake = clamp((birthplace.x - trailAt(born + 0.05).x) / (uUnitPx * 0.6), -1.0, 1.0);
     float pull = life * life * (0.55 + 0.45 * life);
     vec3 p = position;
     float reach = 0.9 + seed.y * 2.3;
-    p.xy += vec2(0.86, 0.62) * reach * pull;
+    p.xy += vec2(0.8 * wake, 0.62) * reach * pull;
     p.y += 0.5 * pull * pull * reach;
     float swirl = seed.z * 6.2832 + life * 3.4;
     p.xy += vec2(cos(swirl), sin(swirl)) * (0.04 + 0.3 * seed.w) * life;
-    // The medallion moves on while loose grains hang back along its path
-    p.xy += uTrail * (uProgress - born) * (0.35 + 0.5 * seed.y) * smoothstep(0.0, 0.5, life);
+    // The medallion moves on while loose grains hang back along the curve it came from
+    vec2 back = (birthplace - trailAt(uProgress)) / uUnitPx;
+    p.xy += vec2(back.x, -back.y) * (0.3 + 0.55 * seed.y) * smoothstep(0.0, 0.5, life);
     p.z += (seed.z - 0.35) * 1.1 * life;
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
@@ -83,12 +95,13 @@ const DUST_FRAGMENT = /* glsl */ `
 `;
 
 /**
- * Turns the solid medallion into fine dust that drifts up and to the right, driven only by the
+ * Turns the solid medallion into fine dust that trails behind it and drifts up, driven only by the
  * progress it is given, so scrolling back up puts the logo together again.
  */
 export class LogoDisintegration {
   private readonly progress = { value: 0 };
   private readonly medallionInverse = { value: new THREE.Matrix4() };
+  private readonly trail = Array.from({ length: TRAIL_SAMPLES }, () => new THREE.Vector2());
   private readonly dustMaterial: THREE.ShaderMaterial;
   private dust: THREE.Points | null = null;
 
@@ -102,7 +115,8 @@ export class LogoDisintegration {
       uniforms: {
         uProgress: this.progress,
         uPointPx: { value: 2 },
-        uTrail: { value: new THREE.Vector2() },
+        uTrail: { value: this.trail },
+        uUnitPx: { value: 100 },
         uLift: { value: 1 },
       },
       transparent: true,
@@ -178,12 +192,16 @@ export class LogoDisintegration {
     this.dustMaterial.uniforms['uLift'].value = mode === 'dark' ? 1.7 : 1;
   }
 
+  setTrailPoint(index: number, xPx: number, yPx: number): void {
+    this.trail[index].set(xPx, yPx);
+  }
+
   /**
    * @param diameterPx rendered medallion diameter in device pixels
-   * @param trailX, trailY vector back to where the medallion set off, in medallion units
+   * @param unitPx size of one medallion unit in CSS pixels, the unit of the trail points
    */
-  update(progress: number, diameterPx: number, trailX = 0, trailY = 0): void {
-    (this.dustMaterial.uniforms['uTrail'].value as THREE.Vector2).set(trailX, trailY);
+  update(progress: number, diameterPx: number, unitPx: number): void {
+    this.dustMaterial.uniforms['uUnitPx'].value = unitPx;
     this.progress.value = progress;
     this.dustMaterial.uniforms['uPointPx'].value = (diameterPx / this.gridSize) * 1.25;
     this.medallion.updateWorldMatrix(true, false);

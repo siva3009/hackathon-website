@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { buildLogoMedallionAssembly, LogoMedallionAssembly } from '../geometry/core-geometry';
-import { LogoDisintegration } from '../effects/logo-disintegration';
+import { LogoDisintegration, TRAIL_SAMPLES } from '../effects/logo-disintegration';
 import { createDoomsdayMaterials, DoomsdayMaterialSet } from '../materials/doomsday-materials';
 import { createRoyalDoomsdayEnvironment } from '../utilities/environment-builder';
 import { getRenderProfile, RenderProfile } from '../utilities/webgl-capabilities';
@@ -20,9 +20,13 @@ export interface JourneyCanvasRect {
 
 export interface JourneyAnchorSnapshot {
   readonly hero: JourneyAnchorTarget;
-  /** Where the last of the logo disappears, in viewport px. */
+  /** Turning point on the left, in viewport px while About is settled. */
   readonly about: JourneyAnchorTarget;
-  /** Scroll distance in px over which the logo travels to About and dissolves completely. */
+  /** Where the last dust disappears on the right, in viewport px while Problem Domains is settled. */
+  readonly domains: JourneyAnchorTarget;
+  /** Share of the journey (0..1) at which About is settled. */
+  readonly aboutProgress: number;
+  /** Scroll distance in px from the hero to Problem Domains. */
   readonly travelScrollPx: number;
   readonly canvasRect: JourneyCanvasRect;
   readonly isCompact: boolean;
@@ -38,12 +42,16 @@ const MEDALLION_WORLD_DIAMETER = 3.36;
 const CAMERA_FOV_DEG = 36;
 const CAMERA_Z = 10.5;
 /** Share of the journey the logo travels intact before it starts to crumble. */
-const DISSOLVE_START = 0.1;
+const DISSOLVE_START = 0.08;
+/** How far the logo has dissolved at About: still readable on wide screens, mostly dust over phone text. */
+const DISSOLVE_AT_ABOUT = { wide: 0.21, compact: 0.46 };
+/** Share of the second leg after which the logo has reached the right; its last dust settles there. */
+const ARRIVAL = 0.8;
 
 /**
  * Hero 3D official logo (single persistent Three.js renderer on a sticky stage).
- * As the visitor scrolls, the medallion travels from its hero anchor towards About while it slowly
- * breaks into a trail of dust, and is gone when About settles. Deterministic with scroll, so
+ * As the visitor scrolls, the medallion swings along an S: from its hero anchor on the right to About
+ * on the left and back to the right at Problem Domains, slowly breaking into a trail of dust. Deterministic with scroll, so
  * scrolling back reassembles it on the way home.
  */
 export class InnovationCoreSceneController {
@@ -332,6 +340,60 @@ export class InnovationCoreSceneController {
     }
   }
 
+  /** Dissolve for a journey progress: a little on the way to About, a pause there, the rest after it. */
+  private dissolveAt(travel: number): number {
+    const { aboutProgress } = this.anchors;
+    const atAbout = this.dissolveAtAbout;
+    if (travel <= DISSOLVE_START) return 0;
+    if (travel < aboutProgress) {
+      return atAbout * Math.pow((travel - DISSOLVE_START) / (aboutProgress - DISSOLVE_START), 1.5);
+    }
+    return atAbout + (1 - atAbout) * Math.pow((travel - aboutProgress) / (1 - aboutProgress), 1.7);
+  }
+
+  /** Inverse of dissolveAt */
+  private travelAt(dissolve: number): number {
+    const { aboutProgress } = this.anchors;
+    const atAbout = this.dissolveAtAbout;
+    if (dissolve < atAbout) {
+      return DISSOLVE_START + (aboutProgress - DISSOLVE_START) * Math.pow(dissolve / atAbout, 1 / 1.5);
+    }
+    return (
+      aboutProgress + (1 - aboutProgress) * Math.pow((dissolve - atAbout) / (1 - atAbout), 1 / 1.7)
+    );
+  }
+
+  private get dissolveAtAbout(): number {
+    return this.anchors.isCompact ? DISSOLVE_AT_ABOUT.compact : DISSOLVE_AT_ABOUT.wide;
+  }
+
+  /** Point on the S for a journey progress; both legs ease in and out, so the turn at About is soft. */
+  private pathAt(travel: number): { xPx: number; yPx: number; diameterPx: number; swing: number } {
+    const { hero, about, domains, aboutProgress } = this.anchors;
+    const firstLeg = travel < aboutProgress;
+    const from = firstLeg ? hero : about;
+    const to = firstLeg ? about : domains;
+    const t = firstLeg ? travel / aboutProgress : Math.min(1, (travel - aboutProgress) / ((1 - aboutProgress) * ARRIVAL));
+    const ease = t * t * (3 - 2 * t);
+    const arc = Math.sin(t * Math.PI) ** 2;
+    const sag = this.anchors.canvasRect.height * (firstLeg ? 0.07 : 0.15);
+    return {
+      xPx: from.xPx + (to.xPx - from.xPx) * ease,
+      yPx: from.yPx + (to.yPx - from.yPx) * ease + sag * arc,
+      diameterPx: from.diameterPx + (to.diameterPx - from.diameterPx) * ease,
+      // Leans into the direction of travel: positive to the left, negative to the right
+      swing: arc * (firstLeg ? 1 : -1),
+    };
+  }
+
+  /** Path sampled over the dissolve, so each grain knows where on the S it broke off. */
+  private updateTrail(): void {
+    for (let i = 0; i < TRAIL_SAMPLES; i++) {
+      const point = this.pathAt(this.travelAt(i / (TRAIL_SAMPLES - 1)));
+      this.disintegration.setTrailPoint(i, point.xPx, point.yPx);
+    }
+  }
+
   private renderFrame(): void {
     const now = performance.now();
     const elapsed = (now - this.clockStart) * 0.001;
@@ -346,19 +408,19 @@ export class InnovationCoreSceneController {
     // Damped cursor micro-tilt only while the logo is at rest
     this.smoothedPointerX += (this.pointerX - this.smoothedPointerX) * 0.06;
     this.smoothedPointerY += (this.pointerY - this.smoothedPointerY) * 0.06;
-    const pointerWeight = Math.max(0, 1 - this.scrollProgress * 6) * motionFactor;
+    const pointerWeight = Math.max(0, 1 - this.scrollProgress * 12) * motionFactor;
 
     const travel = this.scrollProgress;
-    const dissolve = Math.pow(Math.max(0, (travel - DISSOLVE_START) / (1 - DISSOLVE_START)), 1.3);
-    const { hero, about } = this.anchors;
-    const ease = travel * travel * (3 - 2 * travel);
+    const dissolve = this.dissolveAt(travel);
+    const point = this.pathAt(travel);
     const pose = {
-      xPx: hero.xPx + (about.xPx - hero.xPx) * ease,
-      yPx: hero.yPx + (about.yPx - hero.yPx) * ease,
+      xPx: point.xPx,
+      yPx: point.yPx,
       z: 0.25,
-      diameterPx: hero.diameterPx + (about.diameterPx - hero.diameterPx) * ease,
-      rotX: 0.04 + Math.sin(travel * Math.PI) * 0.14,
-      rotY: -0.1 + Math.sin(travel * Math.PI) * 0.6 + travel * 0.2,
+      diameterPx: point.diameterPx,
+      rotX: 0.04 + Math.abs(point.swing) * 0.16,
+      rotY: -0.1 + point.swing * 0.66 + Math.min(1, travel * 3) * 0.12,
+      rotZ: point.swing * 0.2,
     };
 
     // Canvas-relative NDC -> Three.js PerspectiveCamera ray-plane projection onto Z = pose.z
@@ -380,7 +442,7 @@ export class InnovationCoreSceneController {
     const worldScale = (pose.diameterPx / (MEDALLION_WORLD_DIAMETER * pxPerUnit)) * entranceScale;
 
     // Gentle hover micro-float only while the logo is at rest
-    const hoverWeight = Math.max(0, 1 - this.scrollProgress * 6) * motionFactor;
+    const hoverWeight = Math.max(0, 1 - this.scrollProgress * 12) * motionFactor;
     const hoverYFloat = Math.sin(elapsed * 1.4) * 0.02 * hoverWeight;
 
     const rotX = pose.rotX + (1 - revealEase) * 0.12 - this.smoothedPointerY * 0.07 * pointerWeight;
@@ -390,16 +452,14 @@ export class InnovationCoreSceneController {
     const worldY = targetWorld.y + hoverYFloat;
 
     this.assembly.medallionGroup.position.set(worldX, worldY, pose.z);
-    this.assembly.medallionGroup.rotation.set(rotX, rotY, 0);
+    this.assembly.medallionGroup.rotation.set(rotX, rotY, pose.rotZ);
     this.assembly.medallionGroup.scale.setScalar(worldScale);
 
-    // Way back to the hero in medallion units, so loose grains stay behind as a trail
-    const unitPx = pose.diameterPx / MEDALLION_WORLD_DIAMETER;
+    this.updateTrail();
     this.disintegration.update(
       dissolve,
       pose.diameterPx * this.renderer.getPixelRatio(),
-      (hero.xPx - about.xPx) / unitPx,
-      (about.yPx - hero.yPx) / unitPx
+      pose.diameterPx / MEDALLION_WORLD_DIAMETER
     );
 
     // Keep shadow aligned closely beneath emblem bottom rim & scaled to Y tilt
@@ -412,10 +472,10 @@ export class InnovationCoreSceneController {
     this.assembly.contactShadowMesh.scale.set(worldScale * 0.92 * rimCosY, worldScale * 0.28, 1);
     const shadowMat = this.assembly.contactShadowMesh.material as THREE.MeshBasicMaterial;
     const shadowBase = this.themeMode === 'dark' ? 0.38 : 0.14;
-    shadowMat.opacity = shadowBase * Math.max(0, 1 - travel * 4);
+    shadowMat.opacity = shadowBase * Math.max(0, 1 - travel * 8);
 
     // Hero atmospheric circuit deck & particles stay localized strictly inside Hero right visual zone
-    const heroBgFade = Math.max(0, 1 - this.scrollProgress * 2.5);
+    const heroBgFade = Math.max(0, 1 - this.scrollProgress * 5);
     this.assembly.backdropGroup.visible = !this.anchors.isCompact && heroBgFade > 0.02;
     this.assembly.setBackdropFade(heroBgFade);
     this.assembly.backdropGroup.position.set(worldX, worldY - 1.9, -2.55);
@@ -426,6 +486,11 @@ export class InnovationCoreSceneController {
     // Reverse/adjust rim light sweep coherently with emblem world position
     this.rimGoldLight.position.set(worldX + 2.2, worldY + 1.8, pose.z + 1.4);
     this.rimBlueLight.position.set(worldX - 2.3, worldY - 1.4, pose.z + 1.6);
+    // Turned to the right, the face would mirror the lights on the left straight into the camera
+    const isDark = this.themeMode === 'dark';
+    const glare = Math.min(1, Math.max(0, -point.swing) * 8);
+    this.rimBlueLight.intensity = (isDark ? 8.8 : 4.6) * (1 - 0.85 * glare);
+    this.fillLight.intensity = (isDark ? 0.65 : 0.78) * (1 - 0.95 * glare);
 
     // Export actual camera-projected pixel coordinates + world telemetry for strict E2E alignment verification
     const projVec = new THREE.Vector3(worldX, worldY, pose.z).project(this.camera);
@@ -435,6 +500,7 @@ export class InnovationCoreSceneController {
     const ds = this.container.dataset;
     ds['journeyProgress'] = this.scrollProgress.toFixed(4);
     ds['logoDissolve'] = dissolve.toFixed(4);
+    ds['aboutProgress'] = this.anchors.aboutProgress.toFixed(4);
     ds['travelScrollPx'] = String(this.anchors.travelScrollPx);
     ds['logoX'] = worldX.toFixed(3);
     ds['logoY'] = worldY.toFixed(3);

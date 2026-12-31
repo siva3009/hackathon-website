@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 interface Telemetry {
   progress: number;
   dissolve: number;
+  aboutProgress: number;
   travelScrollPx: number;
   x: number;
   rotY: number;
@@ -17,6 +18,7 @@ async function readJourneyTelemetry(page: import('@playwright/test').Page): Prom
     return {
       progress: Number(ds?.['journeyProgress'] ?? NaN),
       dissolve: Number(ds?.['logoDissolve'] ?? NaN),
+      aboutProgress: Number(ds?.['aboutProgress'] ?? NaN),
       travelScrollPx: Number(ds?.['travelScrollPx'] ?? NaN),
       x: Number(ds?.['logoX'] ?? NaN),
       rotY: Number(ds?.['logoRotY'] ?? NaN),
@@ -27,7 +29,7 @@ async function readJourneyTelemetry(page: import('@playwright/test').Page): Prom
 }
 
 test.describe("Prince iSolve Hack'27 — Scroll-Driven Logo Disintegration", () => {
-  test('moves the 3D medallion towards About while it dissolves & reassembles it on the way back, plus video demo', async ({
+  test('swings the 3D medallion right -> left -> right to Problem Domains while it dissolves & reassembles it on the way back, plus video demo', async ({
     browser,
   }) => {
     test.setTimeout(150_000);
@@ -84,35 +86,40 @@ test.describe("Prince iSolve Hack'27 — Scroll-Driven Logo Disintegration", () 
     await page.screenshot({ path: 'screenshots/logo-journey-hero.png', fullPage: false });
 
     const scrollSpan = rest.travelScrollPx;
-    expect(scrollSpan).toBeGreaterThanOrEqual(360);
+    expect(scrollSpan).toBeGreaterThanOrEqual(600);
 
-    // Halfway: on its way to the left, and partly dust
-    for (const frac of [0.15, 0.3, 0.45]) {
-      await page.evaluate((y) => window.scrollTo(0, y), Math.round(scrollSpan * frac));
-      await page.waitForTimeout(160);
-    }
-    await page.waitForTimeout(500);
-    const half = await readJourneyTelemetry(page);
-    expect(half.progress).toBeGreaterThan(0.35);
-    expect(half.progress).toBeLessThan(0.55);
-    expect(half.screenX).toBeLessThan(rest.screenX - 150);
-    expect(half.dissolve).toBeGreaterThan(0.2);
-    const halfCoverage = await logoCoverage();
-    expect(halfCoverage).toBeGreaterThan(0.1);
-    expect(halfCoverage).toBeLessThan(0.95);
+    const scrollToShare = async (share: number) => {
+      await page.evaluate((y) => window.scrollTo(0, y), Math.round(scrollSpan * share));
+      await page.waitForTimeout(700);
+    };
+
+    // First bend: on the left at About, hardly dissolved, and clear of the About text
+    await scrollToShare(rest.aboutProgress * 0.5);
+    await scrollToShare(rest.aboutProgress);
+    const atAbout = await readJourneyTelemetry(page);
+    expect(atAbout.screenX).toBeLessThan(rest.screenX - 400);
+    expect(atAbout.dissolve).toBeGreaterThan(0.1);
+    expect(atAbout.dissolve).toBeLessThan(0.3);
+    expect(await logoCoverage()).toBeGreaterThan(0.6);
+    await page.screenshot({ path: 'screenshots/logo-journey-about.png', fullPage: false });
+
+    // Second bend: back towards the right, visibly thinner
+    await scrollToShare(rest.aboutProgress + (1 - rest.aboutProgress) * 0.6);
+    const second = await readJourneyTelemetry(page);
+    expect(second.screenX).toBeGreaterThan(atAbout.screenX + 250);
+    expect(second.dissolve).toBeGreaterThan(0.4);
+    const secondCoverage = await logoCoverage();
+    expect(secondCoverage).toBeGreaterThan(0.02);
+    expect(secondCoverage).toBeLessThan(0.8);
     await page.screenshot({ path: 'screenshots/logo-journey-dissolve.png', fullPage: false });
 
-    // Fully gone when it reaches About
+    // Fully gone when Problem Domains settles
     await page.evaluate((y) => window.scrollTo(0, y), scrollSpan + 20);
     await page.waitForTimeout(700);
     expect((await readJourneyTelemetry(page)).progress).toBeGreaterThanOrEqual(0.99);
     expect(await logoCoverage()).toBeLessThan(0.01);
 
-    // About: no logo, and the navigation stays clickable
-    await page.evaluate(() => document.querySelector('#about')!.scrollIntoView({ behavior: 'instant' }));
-    await page.waitForTimeout(400);
-    await expect(page.locator('#about img, #about canvas')).toHaveCount(0);
-    await page.screenshot({ path: 'screenshots/logo-journey-about.png', fullPage: false });
+    // The navigation stays clickable
     const navHomeBox = await page.locator('.nav-link').first().boundingBox();
     expect(navHomeBox).not.toBeNull();
     const navHitTest = await page.evaluate(

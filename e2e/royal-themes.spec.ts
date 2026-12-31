@@ -162,7 +162,7 @@ test.describe('Royal Doomsday Dual Theme, Golden Offer & Countdown Verification'
     await page.waitForTimeout(550);
     expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('dark');
 
-    // 5. Logo fully dissolved at About in Dark mode + screenshot
+    // 5. Logo at its About bend in Dark mode + screenshot
     await page.evaluate(() => {
       const about = document.querySelector('#about') as HTMLElement | null;
       if (!about) return;
@@ -176,14 +176,16 @@ test.describe('Royal Doomsday Dual Theme, Golden Offer & Countdown Verification'
           document.querySelector<HTMLElement>('[data-testid="logo-journey-canvas-host"]')?.dataset['journeyProgress'] ?? 0
         )
       );
-    expect(await logoProgress()).toBeGreaterThanOrEqual(0.99);
+    const darkProgress = await logoProgress();
+    expect(darkProgress).toBeGreaterThan(0.2);
+    expect(darkProgress).toBeLessThan(0.75);
     await page.screenshot({ path: 'screenshots/royal-dark-about.png', fullPage: false });
 
-    // Toggle Light -> verify the logo stays dissolved on About -> toggle back to Dark
+    // Toggle Light -> verify the logo keeps its place on About -> toggle back to Dark
     await toggleBtn.click();
     await page.waitForTimeout(350);
     expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('light');
-    expect(await logoProgress()).toBeGreaterThanOrEqual(0.99);
+    expect(Math.abs((await logoProgress()) - darkProgress)).toBeLessThan(0.02);
 
     await toggleBtn.click();
     await page.waitForTimeout(350);
