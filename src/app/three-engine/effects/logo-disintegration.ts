@@ -40,6 +40,7 @@ const DUST_VERTEX = /* glsl */ `
   attribute vec4 seed;
   uniform float uProgress;
   uniform float uPointPx;
+  uniform vec2 uTrail;
   varying vec3 vColor;
   varying float vAlpha;
   ${BREAKAWAY_GLSL}
@@ -55,6 +56,8 @@ const DUST_VERTEX = /* glsl */ `
     p.y += 0.5 * pull * pull * reach;
     float swirl = seed.z * 6.2832 + life * 3.4;
     p.xy += vec2(cos(swirl), sin(swirl)) * (0.04 + 0.3 * seed.w) * life;
+    // The medallion moves on while loose grains hang back along its path
+    p.xy += uTrail * (uProgress - born) * (0.35 + 0.5 * seed.y) * smoothstep(0.0, 0.5, life);
     p.z += (seed.z - 0.35) * 1.1 * life;
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
@@ -99,6 +102,7 @@ export class LogoDisintegration {
       uniforms: {
         uProgress: this.progress,
         uPointPx: { value: 2 },
+        uTrail: { value: new THREE.Vector2() },
         uLift: { value: 1 },
       },
       transparent: true,
@@ -174,8 +178,12 @@ export class LogoDisintegration {
     this.dustMaterial.uniforms['uLift'].value = mode === 'dark' ? 1.7 : 1;
   }
 
-  /** @param diameterPx rendered medallion diameter in device pixels */
-  update(progress: number, diameterPx: number): void {
+  /**
+   * @param diameterPx rendered medallion diameter in device pixels
+   * @param trailX, trailY vector back to where the medallion set off, in medallion units
+   */
+  update(progress: number, diameterPx: number, trailX = 0, trailY = 0): void {
+    (this.dustMaterial.uniforms['uTrail'].value as THREE.Vector2).set(trailX, trailY);
     this.progress.value = progress;
     this.dustMaterial.uniforms['uPointPx'].value = (diameterPx / this.gridSize) * 1.25;
     this.medallion.updateWorldMatrix(true, false);

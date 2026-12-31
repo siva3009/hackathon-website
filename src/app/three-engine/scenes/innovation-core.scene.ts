@@ -20,8 +20,10 @@ export interface JourneyCanvasRect {
 
 export interface JourneyAnchorSnapshot {
   readonly hero: JourneyAnchorTarget;
-  /** Scroll distance in px over which the logo dissolves completely. */
-  readonly dissolveScrollPx: number;
+  /** Where the last of the logo disappears, in viewport px. */
+  readonly about: JourneyAnchorTarget;
+  /** Scroll distance in px over which the logo travels to About and dissolves completely. */
+  readonly travelScrollPx: number;
   readonly canvasRect: JourneyCanvasRect;
   readonly isCompact: boolean;
 }
@@ -35,13 +37,14 @@ export interface InnovationCoreCallbacks {
 const MEDALLION_WORLD_DIAMETER = 3.36;
 const CAMERA_FOV_DEG = 36;
 const CAMERA_Z = 10.5;
-/** Share of the scroll distance the logo stays behind the page, so the dissolve remains in view. */
-const SCROLL_LAG = 0.35;
+/** Share of the journey the logo travels intact before it starts to crumble. */
+const DISSOLVE_START = 0.1;
 
 /**
- * Hero 3D official logo (single persistent Three.js renderer on a stage that scrolls with the hero).
- * The medallion rests on its live DOM anchor and, as the visitor scrolls, breaks into dust that
- * drifts up and to the right. Deterministic with scroll, so scrolling back reassembles it.
+ * Hero 3D official logo (single persistent Three.js renderer on a sticky stage).
+ * As the visitor scrolls, the medallion travels from its hero anchor towards About while it slowly
+ * breaks into a trail of dust, and is gone when About settles. Deterministic with scroll, so
+ * scrolling back reassembles it on the way home.
  */
 export class InnovationCoreSceneController {
   private readonly renderer: THREE.WebGLRenderer;
@@ -345,16 +348,17 @@ export class InnovationCoreSceneController {
     this.smoothedPointerY += (this.pointerY - this.smoothedPointerY) * 0.06;
     const pointerWeight = Math.max(0, 1 - this.scrollProgress * 6) * motionFactor;
 
-    // The logo stays on its hero anchor; it only trails the page slightly and turns a little
-    const dissolve = this.scrollProgress;
-    const hero = this.anchors.hero;
+    const travel = this.scrollProgress;
+    const dissolve = Math.pow(Math.max(0, (travel - DISSOLVE_START) / (1 - DISSOLVE_START)), 1.3);
+    const { hero, about } = this.anchors;
+    const ease = travel * travel * (3 - 2 * travel);
     const pose = {
-      xPx: hero.xPx,
-      yPx: hero.yPx + dissolve * this.anchors.dissolveScrollPx * SCROLL_LAG,
+      xPx: hero.xPx + (about.xPx - hero.xPx) * ease,
+      yPx: hero.yPx + (about.yPx - hero.yPx) * ease,
       z: 0.25,
-      diameterPx: hero.diameterPx,
-      rotX: 0.04 + dissolve * 0.08,
-      rotY: -0.1 + dissolve * 0.34,
+      diameterPx: hero.diameterPx + (about.diameterPx - hero.diameterPx) * ease,
+      rotX: 0.04 + Math.sin(travel * Math.PI) * 0.14,
+      rotY: -0.1 + Math.sin(travel * Math.PI) * 0.6 + travel * 0.2,
     };
 
     // Canvas-relative NDC -> Three.js PerspectiveCamera ray-plane projection onto Z = pose.z
@@ -389,7 +393,14 @@ export class InnovationCoreSceneController {
     this.assembly.medallionGroup.rotation.set(rotX, rotY, 0);
     this.assembly.medallionGroup.scale.setScalar(worldScale);
 
-    this.disintegration.update(dissolve, pose.diameterPx * this.renderer.getPixelRatio());
+    // Way back to the hero in medallion units, so loose grains stay behind as a trail
+    const unitPx = pose.diameterPx / MEDALLION_WORLD_DIAMETER;
+    this.disintegration.update(
+      dissolve,
+      pose.diameterPx * this.renderer.getPixelRatio(),
+      (hero.xPx - about.xPx) / unitPx,
+      (about.yPx - hero.yPx) / unitPx
+    );
 
     // Keep shadow aligned closely beneath emblem bottom rim & scaled to Y tilt
     const rimCosY = Math.max(0.45, Math.abs(Math.cos(rotY)));
@@ -401,7 +412,7 @@ export class InnovationCoreSceneController {
     this.assembly.contactShadowMesh.scale.set(worldScale * 0.92 * rimCosY, worldScale * 0.28, 1);
     const shadowMat = this.assembly.contactShadowMesh.material as THREE.MeshBasicMaterial;
     const shadowBase = this.themeMode === 'dark' ? 0.38 : 0.14;
-    shadowMat.opacity = shadowBase * Math.max(0, 1 - dissolve * 1.6);
+    shadowMat.opacity = shadowBase * Math.max(0, 1 - travel * 4);
 
     // Hero atmospheric circuit deck & particles stay localized strictly inside Hero right visual zone
     const heroBgFade = Math.max(0, 1 - this.scrollProgress * 2.5);
@@ -423,7 +434,8 @@ export class InnovationCoreSceneController {
 
     const ds = this.container.dataset;
     ds['journeyProgress'] = this.scrollProgress.toFixed(4);
-    ds['dissolveScrollPx'] = String(this.anchors.dissolveScrollPx);
+    ds['logoDissolve'] = dissolve.toFixed(4);
+    ds['travelScrollPx'] = String(this.anchors.travelScrollPx);
     ds['logoX'] = worldX.toFixed(3);
     ds['logoY'] = worldY.toFixed(3);
     ds['logoZ'] = pose.z.toFixed(3);

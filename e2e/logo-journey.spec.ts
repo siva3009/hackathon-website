@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 
 interface Telemetry {
   progress: number;
-  dissolveScrollPx: number;
+  dissolve: number;
+  travelScrollPx: number;
   x: number;
   rotY: number;
   screenX: number;
@@ -15,7 +16,8 @@ async function readJourneyTelemetry(page: import('@playwright/test').Page): Prom
       ?.dataset;
     return {
       progress: Number(ds?.['journeyProgress'] ?? NaN),
-      dissolveScrollPx: Number(ds?.['dissolveScrollPx'] ?? NaN),
+      dissolve: Number(ds?.['logoDissolve'] ?? NaN),
+      travelScrollPx: Number(ds?.['travelScrollPx'] ?? NaN),
       x: Number(ds?.['logoX'] ?? NaN),
       rotY: Number(ds?.['logoRotY'] ?? NaN),
       screenX: Number(ds?.['logoScreenX'] ?? NaN),
@@ -25,7 +27,7 @@ async function readJourneyTelemetry(page: import('@playwright/test').Page): Prom
 }
 
 test.describe("Prince iSolve Hack'27 — Scroll-Driven Logo Disintegration", () => {
-  test('dissolves the 3D medallion in the Hero on scroll & reassembles it on the way back, plus video demo', async ({
+  test('moves the 3D medallion towards About while it dissolves & reassembles it on the way back, plus video demo', async ({
     browser,
   }) => {
     test.setTimeout(150_000);
@@ -81,10 +83,10 @@ test.describe("Prince iSolve Hack'27 — Scroll-Driven Logo Disintegration", () 
     expect(await logoCoverage()).toBeGreaterThan(0.98);
     await page.screenshot({ path: 'screenshots/logo-journey-hero.png', fullPage: false });
 
-    const scrollSpan = rest.dissolveScrollPx;
-    expect(scrollSpan).toBeGreaterThanOrEqual(320);
+    const scrollSpan = rest.travelScrollPx;
+    expect(scrollSpan).toBeGreaterThanOrEqual(360);
 
-    // Halfway: partly dust, and still in its Hero column instead of travelling
+    // Halfway: on its way to the left, and partly dust
     for (const frac of [0.15, 0.3, 0.45]) {
       await page.evaluate((y) => window.scrollTo(0, y), Math.round(scrollSpan * frac));
       await page.waitForTimeout(160);
@@ -93,13 +95,14 @@ test.describe("Prince iSolve Hack'27 — Scroll-Driven Logo Disintegration", () 
     const half = await readJourneyTelemetry(page);
     expect(half.progress).toBeGreaterThan(0.35);
     expect(half.progress).toBeLessThan(0.55);
-    expect(Math.abs(half.screenX - rest.screenX)).toBeLessThanOrEqual(5);
+    expect(half.screenX).toBeLessThan(rest.screenX - 150);
+    expect(half.dissolve).toBeGreaterThan(0.2);
     const halfCoverage = await logoCoverage();
     expect(halfCoverage).toBeGreaterThan(0.1);
     expect(halfCoverage).toBeLessThan(0.95);
     await page.screenshot({ path: 'screenshots/logo-journey-dissolve.png', fullPage: false });
 
-    // Fully gone by the end of the dissolve distance
+    // Fully gone when it reaches About
     await page.evaluate((y) => window.scrollTo(0, y), scrollSpan + 20);
     await page.waitForTimeout(700);
     expect((await readJourneyTelemetry(page)).progress).toBeGreaterThanOrEqual(0.99);

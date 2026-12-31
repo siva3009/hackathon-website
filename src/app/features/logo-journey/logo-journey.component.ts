@@ -44,7 +44,7 @@ export class LogoJourneyComponent implements AfterViewInit, OnDestroy {
   private scrollTrigger: ScrollTrigger | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private orientationListener: (() => void) | null = null;
-  private dissolveScrollPx = 420;
+  private travelScrollPx = 420;
   private destroyed = false;
 
   constructor() {
@@ -85,7 +85,7 @@ export class LogoJourneyComponent implements AfterViewInit, OnDestroy {
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(recalculate);
       this.resizeObserver.observe(band);
-      for (const selector of ['#hero', '[data-logo-anchor="hero"]']) {
+      for (const selector of ['#hero', '#about', '[data-logo-anchor="hero"]']) {
         const el = band.querySelector(selector);
         if (el) this.resizeObserver.observe(el);
       }
@@ -113,7 +113,7 @@ export class LogoJourneyComponent implements AfterViewInit, OnDestroy {
     const band = this.bandRef.nativeElement;
     const isCompact = window.innerWidth < 1024;
 
-    // The stage scrolls with the page, so everything is measured relative to the band's top left
+    // The stage is sticky at the top, so hero positions relative to the band equal viewport positions at rest
     const bandRect = band.getBoundingClientRect();
     const hostRect = this.webglHostRef.nativeElement.getBoundingClientRect();
     const canvasRect: JourneyCanvasRect = {
@@ -138,12 +138,28 @@ export class LogoJourneyComponent implements AfterViewInit, OnDestroy {
       ? heroRect.top - bandRect.top + heroRect.height / 2
       : canvasRect.height * 0.48;
 
-    // Finish while the last grains are still on screen
-    this.dissolveScrollPx = Math.round(Math.max(320, yPx * 1.25));
+    // Arrive, fully dissolved, just before About settles under the navigation
+    const about = band.querySelector<HTMLElement>('#about');
+    const aboutTop = about ? about.getBoundingClientRect().top - bandRect.top : canvasRect.height;
+    const aboutMargin = about ? parseFloat(getComputedStyle(about).scrollMarginTop) || 88 : 88;
+    this.travelScrollPx = Math.round(
+      Math.max(360, Math.min(aboutTop - aboutMargin - 8, canvasRect.height))
+    );
+    const statsRect = isCompact
+      ? undefined
+      : band.querySelector<HTMLElement>('.about-stage-column')?.getBoundingClientRect();
+    const aboutTarget = {
+      xPx: statsRect
+        ? statsRect.left - bandRect.left + statsRect.width / 2
+        : canvasRect.width * (isCompact ? 0.5 : 0.24),
+      yPx: canvasRect.height * (isCompact ? 0.42 : 0.46),
+      diameterPx: diameterPx * 0.82,
+    };
 
     return {
       hero: { xPx, yPx, diameterPx },
-      dissolveScrollPx: this.dissolveScrollPx,
+      about: aboutTarget,
+      travelScrollPx: this.travelScrollPx,
       canvasRect,
       isCompact,
     };
@@ -213,7 +229,7 @@ export class LogoJourneyComponent implements AfterViewInit, OnDestroy {
     this.scrollTrigger = ScrollTrigger.create({
       trigger: band,
       start: 'top top',
-      end: () => `+=${this.dissolveScrollPx}`,
+      end: () => `+=${this.travelScrollPx}`,
       scrub: 0.35,
       invalidateOnRefresh: true,
       onRefresh: () => {
@@ -229,8 +245,11 @@ export class LogoJourneyComponent implements AfterViewInit, OnDestroy {
 
   private applyProgress(progress: number): void {
     this.sceneController?.setScrollProgress(progress);
-    // Lets the glow behind the logo fade out together with it
-    this.bandRef.nativeElement.style.setProperty('--logo-dissolve', progress.toFixed(3));
+    // Lets the glow in the hero fade out as the logo leaves it
+    this.bandRef.nativeElement.style.setProperty(
+      '--logo-dissolve',
+      Math.min(1, progress * 2.5).toFixed(3)
+    );
   }
 
   private teardown3d(): void {

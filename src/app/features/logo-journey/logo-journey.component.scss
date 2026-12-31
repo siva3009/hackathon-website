@@ -3,8 +3,10 @@
 }
 
 .logo-journey-stage {
-  position: absolute;
-  inset: 0 0 auto;
+  position: sticky;
+  top: 0;
+  margin-bottom: -100vh;
+  margin-bottom: -100svh;
   height: 100vh;
   height: 100svh;
   z-index: 5;
